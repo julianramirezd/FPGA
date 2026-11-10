@@ -1,0 +1,24 @@
+# Compilación VHDL / GHDL
+*.cf
+*.o
+*.vcd
+work-obj93.cf
+work-obj08.cf
+
+# Binarios y objetos
+*.elf
+*.bin
+*.dtbo
+fsm_demo
+test_algo
+test_app_sim
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Vivado / Vitis temporales
+*.jou
+*.log
+.Xil/
+hd_visual/
