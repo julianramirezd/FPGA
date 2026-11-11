@@ -2,7 +2,7 @@
 
 Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resultado esperado**. Niveles: **[EJECUTABLE-AQUÍ]** = ya verificado en este equipo · **[VIVADO]** / **[VITIS]** / **[PETALINUX]** = requiere la herramienta AMD · **[PLACA]** = requiere la PYNQ-Z1.
 
-> Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2, licencia/BSP `pynq_z1.bsp`, placa PYNQ-Z1, microSD ≥ 4 GB, cable UART (115200 8N1), switches/LEDs según guía.
+> Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2 instalados en la VM KVM `~/VMs/pynq-z1-2022.2/` siguiendo **`docs/INSTALACION_2022.2.md`**; licencia Standard (gratis); hardware PYNQ-Z1 **pendiente** en este momento.
 
 ## Fase 0 — Salud del repositorio (sin herramientas AMD)
 

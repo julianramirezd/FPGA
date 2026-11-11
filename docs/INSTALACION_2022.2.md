@@ -1,0 +1,154 @@
+# docs/INSTALACION_2022.2.md — Instalación de Vivado + Vitis + PetaLinux 2022.2 en este PC
+
+Decisión del estudiante (2026-11-11): **VM KVM con Ubuntu 22.04 (recomendado)** + **versión 2022.2** (la de la guía). Aún **no hay placa PYNQ-Z1**, así que las fases de hardware quedan pendientes; la VM permite completar hasta generar `hardware_wrapper.xsa`, compilar `.elf`s y construir la imagen de Linux.
+
+## 1. Resumen de la máquina
+
+| Recurso | Valor |
+|---|---|
+| SO host | Fedora 45 Workstation (x86_64) |
+| CPU | 16 núcleos · KVM disponible (`/dev/kvm`, `qemu-system-x86_64` 11.1.3) |
+| RAM | 19 GB (disponibles ≈ 14 GB) |
+| Disco `/home` | 749 GB libres |
+| Tools AMD instalados | **ninguno** |
+| Instaladores AMD | no hay en Descargas |
+| Usuario | grupo `dialout` ✓ (UART) |
+
+Fedora **no está soportado** por PetaLinux (y no es sistema oficial de Vivado/Vitis 2022.2), por eso se usa la VM con Ubuntu Server 22.04 LTS.
+
+## 2. Archivos de la VM
+
+Directorio: `~/VMs/pynq-z1-2022.2/`
+
+```
+~/VMs/pynq-z1-2022.2/
+├── ubuntu-22.04.5-live-server-amd64.iso   # ~2 GB (releases.ubuntu.com, SHA256 verificado)
+│     9bc6028870aef3f74f4e16b900008179e78b130e6b0b9a140635434a46aa98b0
+└── ubuntu-jammy.qcow2                     # 200 GB (sparse, qcow2)
+```
+
+## 3. Lanzar la instalación de Ubuntu (una vez)
+
+```bash
+qemu-system-x86_64 \
+  -enable-kvm -name pynq-z1-2022-2 -machine q35 -cpu host \
+  -smp 8 -m 12288 \
+  -drive file=/home/julian/VMs/pynq-z1-2022.2/ubuntu-jammy.qcow2,if=virtio \
+  -cdrom /home/julian/VMs/pynq-z1-2022.2/ubuntu-22.04.5-live-server-amd64.iso \
+  -boot d \
+  -netdev user,id=net0,hostfwd=tcp::2222-:22 \
+  -device virtio-net-pci,netdev=net0 \
+  -vga virtio
+```
+
+- Instalador Ubuntu Server 22.04: idioma español, teclado, disco **qcow2 de 200 GB** (usar todo), hostname/usuario a tu gusto, instala **OpenSSH server** (recomendable para SSH desde el host a `localhost:2222`).
+- Tras reiniciar y comprobar que arranca, **apaga y** relanzar **sin** `-cdrom` ni `-boot d` (o `-boot c`):
+
+```bash
+qemu-system-x86_64 -enable-kvm -name pynq-z1-2022-2 -machine q35 -cpu host \
+  -smp 8 -m 12288 \
+  -drive file=/home/julian/VMs/pynq-z1-2022.2/ubuntu-jammy.qcow2,if=virtio \
+  -netdev user,id=net0,hostfwd=tcp::2222-:22 -device virtio-net-pci,netdev=net0 \
+  -vga virtio
+# o por SSH: ssh -p 2222 <usuario>@localhost
+```
+
+## 4. Dentro de la VM: entorno y dependencias de PetaLinux
+
+```bash
+sudo apt update && sudo apt upgrade -y
+# Paquetes habituales de PetaLinux 2022.2 (Ubuntu 20.04/22.04, según Xilinx ug1144 §2).
+# La lista exacta (por versión) está en ug1144, tabla "PetaLinux Tools Installation Checklist".
+# Verificar allí si algo falta; no son inventados:
+sudo apt install -y build-essential git gcc g++ make cmake zlib1g-dev \
+  libncurses5-dev libncursesw5-dev libtinfo6 libtinfo-dev libglib2.0-dev \
+  autoconf automake bison flex libssl-dev libselinux1-dev \
+  python3 python3-pexpect texinfo unzip python3-pip
+```
+
+> ug1144 (PetaLinux Tools Reference Guide) es la fuente de verdad; si un paso de instalación de la VM se queja, compara con ese documento.
+
+## 5. Descarga e instalación de Vivado + Vitis 2022.2 (Unified Installer)
+
+Requisito: **cuenta AMD gratuita** en Xilinx (www.xilinx.com → Sign In). Descarga:
+
+**AMD → Downloads → Vivado ML Edition / Unified Installer** → Linux, versión **2022.2**. Marca:
+- **Vivado** (el instalador ML incluye Vivado y Vitis; elige Standard/WebPACK — gratis, soporta XC7Z020 del PYNQ-Z1; no requiere archivo de licencia).
+- Dispositivos: puedes limitar la instalación a **Zynq-7000** para ahorrar espacio/tiempo.
+
+Instalación (dentro de la VM; GUI o por lotes):
+
+```bash
+chmod +x Xilinx_Unified_2022.2_*.bin
+sudo ./Xilinx_Unified_2022.2_*.bin           # GUI interactivo
+# o por lotes (reproducible):
+sudo ./Xilinx_Unified_2022.2_*.bin --batchInstall -p InstallConfig.txt
+```
+
+Directorio típico: `/opt/Xilinx/Vivado/2022.2`, `/opt/Xilinx/Vitis/2022.2`.
+
+Verificación en la VM:
+
+```bash
+source /opt/Xilinx/Vivado/2022.2/settings64.sh && vivado -version
+source /opt/Xilinx/Vitis/2022.2/settings64.sh  && vitis -version   # o vitis -help
+which xsct
+```
+
+## 6. Descarga e instalación de PetaLinux 2022.2
+
+Misma página de descargas AMD → **PetaLinux** → versión **2022.2** (installer `.bin` para Linux). (Es un instalador independiente del Unified Installer.)
+
+```bash
+chmod +x petalinux-v2022.2-*.run
+./petalinux-v2022.2-*.run --dir /opt/petalinux/2022.2   # necesita sudo o directorio del usuario
+source /opt/petalinux/2022.2/settings.sh && petalinux-util --version
+```
+
+> Si se instala en un PATH no estándar, los scripts de `petalinux/scripts/` de este repo toman `settings.sh` desde `/opt/petalinux/2022.2/settings.sh` (ajustable por argumento en los scripts).
+
+## 7. Board files Digilent (PYNQ-Z1) para Vivado
+
+El proyecto del curso (`scripts/fix_ps_preset.tcl`) asume que están instalados. En Vivado 2022.2:
+
+- `Tools → Vivado Store`/`Board Store` → buscar **pynq-z1** de Digilent → **Install**, **o**
+- manual: `git clone https://github.com/Digilent/vivado-boards` y copia los archivos a `~/.Xilinx/Vivado/2022.2/xhub/board_store/installedBoards` (o al `data/boards/board_files` según tu instalación).
+
+Después, el script del curso `scripts/fix_ps_preset.tcl` aplica el preset del PS en el BD:
+
+```tcl
+set_property board_part www.digilentinc.com:pynq-z1:part0:1.0 [current_project]
+open_bd_design [get_files hardware.bd]
+apply_bd_automation ... (ver el script completo en el repo del curso)
+validate_bd_design; save_bd_design
+```
+
+## 8. Arranque por la mañana (orden de trabajo en la VM)
+
+1. Lanza la VM (§3).
+2. `source /opt/Xilinx/Vivado/2022.2/settings64.sh` → abre el proyecto (el nuestro, `vivado/`, o el del curso `lab_fsm/` si quieres compararlo).
+3. Sigue `docs/CHECKLIST_ESTUDIANTE.md` **Fase 1 → Fase 6**. Recuerda: el hardware (PYNQ-Z1/SD/cable) **aún no está disponible**: las Fases 5-6 (PetaLinux + placa) quedan pendientes; pero puedes generar `hardware_wrapper.xsa` (Fase 3), compilar las apps standalone/FreeRTOS (Fase 4) y la imagen de Linux (Fase 5) sin placa.
+4. Cuando llegue la placa: udev/permisos JTAG+UART (`ftdi_sio`) → `sudo usermod -aG dialout $USER` (dentro de la VM si pasamos USB, o en Fedora) y pasar el USB al guest con:
+   ```bash
+   -device usb-host,vendorid=0x0403,productid=0x6014   # PYNQ-Z1 FTDI dual
+   # permisos: /dev/bus/usb requiere regla udev o ejecutar qemu con sudo (o grupo usb)
+   ```
+   *(Su alternativa simple: programar/captar UART desde Fedora con OpenOCD/UrJTAG/picocom; fuera del alcance actual.)*
+
+## 9. Tamaños y tiempos estimados
+
+- Ubuntu Server: 2 GB descarga · instalación ~10 min.
+- Unified Installer (Zynq-7000 only): descarga ~3–8 GB · instalado ~15–40 GB. *(Instalación completa de todos los dispositivos: 30–50 GB.)*
+- PetaLinux 2022.2: descarga ~1 GB · instalado ~5–15 GB.
+- Imágenes/capas PetaLinux: +10 GB.
+- **Total recomendado**: disco `.qcow2` 200 GB ✓ (holgura).
+
+## 10. Estado actual (2026-11-11)
+
+- [x] VM definida: `ubuntu-jammy.qcow2` 200 GB (sparse) creado en `~/VMs/pynq-z1-2022.2/`
+- [x] ISO Ubuntu 22.04.5 descargando (verificación SHA256 automática al terminar)
+- [ ] Instalar Ubuntu Server 22.04 en la VM (§3) — `[requiere tu teclado en la ventana QEMU]`
+- [ ] Dependencias PetaLinux (§4) · Vivado+Vitis 2022.2 (§5) · PetaLinux 2022.2 (§6) — `[AMD, requiere tu cuenta]`
+- [ ] Board files Digilent (§7)
+- [ ] Ejecutar `docs/CHECKLIST_ESTUDIANTE.md` Fases 1–5
+- [ ] Cuando haya placa: Fases 5–7 + `[PENDIENTE-ESTUDIANTE]` en `docs/guia_completa.md`
