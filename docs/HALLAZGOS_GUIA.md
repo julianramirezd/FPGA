@@ -60,3 +60,39 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
   Si el planificador o el subsistema de memoria del kernel asigna esas páginas a procesos en espacio de usuario o buffers del kernel, la DMA sobrescribirá datos del sistema operativo provocando inestabilidad o un kernel panic.
 - **Resolución:**
   Tal como propone la sección 5 de la guía, se suministra el nodo formal `reserved-memory` en `system-user.dtsi` con la directiva `no-map` para asegurar que el kernel excluya `0x1C000000 - 0x1C100000` de su asignación dinámica.
+
+---
+
+### 6. Verificación con GHDL vs Vivado: unión (binding) de componentes del template IP
+- **Descripción:** El template de IP de Vivado instancia el submódulo (`RegisterControl_leds_v1_0_S00_AXI_inst`) mediante una declaración `component` + instanciación, contando con la *default binding* del simulador. GHDL 6.0.0 no une estos componentes implícitamente con `--std=93` (warning `-Wbinding`, salidas `mode`/`val` indefinidas → fallo de asserts en `tb_axi_lite`).
+- **Análisis:** VHDL permite la unión por nombre del componente con la entidad del mismo nombre en la misma biblioteca; GHDL la aplica, en cambio, en modo `--std=08` (verificado: los 5 testbenches pasan con `--std=08`, incluido `tb_axi_lite`). El código fuente es idéntico y sigue en estilo VHDL-93 (solo `std_logic_1164` y `numeric_std`), válido para Vivado sin cambios.
+- **Resolución:** Simulaciones ejecutadas con `ghdl --std=08`. Se documenta en `docs/ESTADO.md` (nota metodológica). No es un error del código; es una diferencia de comportamiento del simulador frente al de Vivado.
+
+---
+
+### 7. Pines de `pynq_c.xdc` sin verificar contra el XDC maestro oficial
+- **Descripción:** Las asignaciones de pines (sysclk H16, sw[0..1] M20/M19, led[0..3] R14/P14/N16/M14, btn D19/D20/L20/L19, tick L15) provienen del archivo del docente ("general .xdc for the PYNQ-Z1 board Rev. C").
+- **Análisis:** No se pudo contrastar con el XDC maestro oficial de la PYNQ-Z1: la búsqueda web devolvió HTTP 402 y las URLs probadas en el repositorio PYNQ devuelven 404. En el repositorio no consta otra copia de referencia.
+- **Resolución:** Marcar **pines sin verificar** (requisito de la guía). Los valores son coherentes con el template del repositorio; deben contrastarse contra el XDC oficial (o el Schematic de la placa §"Clock/LEDs/Switches") al disponer de acceso web.
+
+---
+
+### 8. Toolchains y utilidades ausentes en este equipo
+- `arm-linux-gnueabihf-gcc`: **ausente** → binario Linux para la placa no compilable aquí.
+- `arm-none-eabi-gcc` (15.2.0): presente pero con **sysroot incompleto** (`include_next <stdint.h>` falla en `arm-none-eabi/15.2.0/include`). Falta newlib/`arm-none-eabi-newlib` (instalar con `sudo dnf install arm-none-eabi-newlib`). Verificación sintáctica hecha con `gcc -fsyntax-only -Ivitis/tests/stubs` (0 avisos).
+- `shellcheck`: **ausente** → verificación mínima de scripts con `bash -n` (los 6 scripts pasan); falta el análisis estático (instalar con `sudo dnf install ShellCheck`).
+- `yosys` con plugin `ghdl` (`ghdl.so`): **ausente**; no existe paquete en los repos Fedora usados (`dnf search ghdl` / `dnf search yosys`) → chequeo opcional de sintetizabilidad **no realizado** (etiquetado como omitido en `docs/ESTADO.md`).
+
+---
+
+### 9. Confusión modelo vs IP real en la simulación de integración
+- **Descripción:** `axis_broadcaster_0` y los `fifo_generator` son IPs de Xilinx; en simulación se sustituyen por modelos de comportamiento (`vivado/tb/axis_broadcaster_model.vhd`, `vivado/tb/fifo_behavioral_model.vhd`).
+- **Análisis:** El testbench de integración valida la arquitectura y el reparto de datos (broadcaster, backpressure, conteo 16/16), pero **no** reproduce latencia ni semántica exacta de las IPs de Xilinx (p.ej. timings del FIFO `almost_full`, créditos del broadcaster) ni la DMA.
+- **Resolución:** Etiquetar la simulación de integración como **"modelo, no IP de Xilinx"** (cumplido en los informes y en `docs/ESTADO.md`). La validación final requiere Vivado + placa.
+
+---
+
+### 10. `sd_prepare.sh` verificado solo sintácticamente (por seguridad)
+- **Descripción:** Contiene `parted`, `mkfs.vfat`, `mkfs.ext4`, `mount`/`umount` sobre un dispositivo de bloque.
+- **Análisis:** Ejecutarlo sobre el dispositivo equivocado destruiría datos del sistema. Las instrucciones prohiben ejecutar `dd`/`mkfs`/`parted` sobre dispositivos de bloque.
+- **Resolución:** Script entregado **solo como generado** (`bash -n` OK); su ejecución exige que el estudiante indique explícitamente el dispositivo SD correcto y asuma los riesgos. Advertido en la cabecera del script y en el checklist (`docs/CHECKLIST_ESTUDIANTE.md`, Fase 5-6).
