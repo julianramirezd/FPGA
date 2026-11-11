@@ -109,12 +109,14 @@ source /opt/petalinux/2022.2/settings.sh && petalinux-util --version
 
 ## 7. Board files Digilent (PYNQ-Z1) para Vivado
 
-El proyecto del curso (`scripts/fix_ps_preset.tcl`) asume que están instalados. En Vivado 2022.2:
+El proyecto del curso (`scripts/fix_ps_preset.tcl`) asume que están instalados. En tu entorno (Vivado 2022.2, solo Zynq-7000) se ha verificado:
 
-- `Tools → Vivado Store`/`Board Store` → buscar **pynq-z1** de Digilent → **Install**, **o**
-- manual: `git clone https://github.com/Digilent/vivado-boards` y copia los archivos a `~/.Xilinx/Vivado/2022.2/xhub/board_store/installedBoards` (o al `data/boards/board_files` según tu instalación).
+- El catálogo integrado `data/xhub/boards/XilinxBoardStore` **solo contiene placas Xilinx** (VCU/KCU…) — **no trae pynq-z1** (y su catálogo en línea no está expuesto por Tcl como `xhub::*` en esta versión).
+- El repo `Digilent/vivado-boards` (clonado en `/tmp/vivado-boards`, `new/board_files`) **ya no incluye pynq-z1** (solo arty/basys3/zybo/zedboard…).
 
-Después, el script del curso `scripts/fix_ps_preset.tcl` aplica el preset del PS en el BD:
+La vía oficial restante es el **catálogo en línea de Vivado Store** (Tools → Vivado Store / Board Store, buscador `pynq-z1`, Install, requiere tu cuenta AMD). Tras instalarlo, comprobación en consola Tcl: `get_board_parts` debe listar `www.digilentinc.com:pynq-z1:part0:1.0`.
+
+Después del store, el script del curso `scripts/fix_ps_preset.tcl` aplica el preset del PS en el BD:
 
 ```tcl
 set_property board_part www.digilentinc.com:pynq-z1:part0:1.0 [current_project]
@@ -122,6 +124,8 @@ open_bd_design [get_files hardware.bd]
 apply_bd_automation ... (ver el script completo en el repo del curso)
 validate_bd_design; save_bd_design
 ```
+
+**Si el store falla en línea**: plan B = extraer la configuración del PS (DDR/FIXED_IO/MIO) del BD del docente (`ProcesamientoAvanzadoFPGA/lab_fsm/lab_fsm.srcs/sources_1/bd/hardware/hardware.bd`) y fijarla explícitamente en `build_bd.tcl` (el `apply_bd_automation` actual va dentro de `catch` y falla en silencio sin board files).
 
 ## 8. Arranque por la mañana (orden de trabajo en la VM)
 
