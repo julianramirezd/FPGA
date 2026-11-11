@@ -1,24 +1,20 @@
-# Compilación VHDL / GHDL
-*.cf
+# GHDL build artifacts (regenerable: ghdl -a / -e / -r)
 *.o
-*.vcd
 work-obj93.cf
 work-obj08.cf
+e~*.o
+/top_leds
+/tb_*
+/registercontrol_leds_v1_0
+abc.history
 
-# Binarios y objetos
-*.elf
-*.bin
+# Overlay binaries (regenerable: dtc -@)
 *.dtbo
+*.dtb
+# ...pero los .dtb de prueba pueden conservarse explícitamente si se desea:
+# !petalinux/overlay/test_reserved_memory.dtb
+
+# Host build binaries
 fsm_demo
-test_algo
-test_app_sim
-
-# Python cache
-__pycache__/
-*.pyc
-
-# Vivado / Vitis temporales
-*.jou
-*.log
-.Xil/
-hd_visual/
+test_transform
+/vitis/tests/test_algo
