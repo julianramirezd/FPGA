@@ -18,11 +18,7 @@
   "blocks": {
     "processing_system7_0": {
       "vlnv": "xilinx.com:ip:processing_system7:5.5",
-      "parameters": {
-        "PCW_USE_M_AXI_GP0": "1",
-        "PCW_USE_S_AXI_GP0": "1",
-        "PCW_FPGA0_PERIPHERAL_FREQMHZ": "100"
-      }
+      "parameters": {}
     },
     "rst_ps7_0_100M": {
       "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
@@ -70,10 +66,10 @@
         "INTERFACE_TYPE": "AXI_STREAM",
         "Clock_Type_AXI": "Common_Clock",
         "TDATA_NUM_BYTES": "4",
-        "Has_TLAST": "true",
-        "Has_TKEEP": "true",
         "TUSER_WIDTH": "0",
-        "Input_Depth_axis": "16"
+        "Input_Depth_axis": "16",
+        "HAS_TLAST": "true",
+        "HAS_TKEEP": "true"
       }
     },
     "fifo_generator_1": {
@@ -82,10 +78,10 @@
         "INTERFACE_TYPE": "AXI_STREAM",
         "Clock_Type_AXI": "Common_Clock",
         "TDATA_NUM_BYTES": "4",
-        "Has_TLAST": "true",
-        "Has_TKEEP": "true",
         "TUSER_WIDTH": "0",
-        "Input_Depth_axis": "16"
+        "Input_Depth_axis": "16",
+        "HAS_TLAST": "true",
+        "HAS_TKEEP": "true"
       }
     },
     "axis_broadcaster_0": {
@@ -167,19 +163,28 @@
   "net_connections": [
     {
       "from": "RegisterControl_leds_0/mode",
-      "to": ["fsm_controller_0/mode"]
+      "to": [
+        "fsm_controller_0/mode"
+      ]
     },
     {
       "from": "RegisterControl_leds_0/val",
-      "to": ["fsm_controller_0/val"]
+      "to": [
+        "fsm_controller_0/val"
+      ]
     },
     {
       "from": "tick_generator_0/tick",
-      "to": ["fsm_controller_0/tick", "tick"]
+      "to": [
+        "fsm_controller_0/tick",
+        "tick"
+      ]
     },
     {
       "from": "fsm_controller_0/leds",
-      "to": ["led"]
+      "to": [
+        "led"
+      ]
     }
   ],
   "external_ports": {
@@ -223,5 +228,335 @@
       "base_addr": "0x00000000",
       "range": "512M"
     }
+  ],
+  "ps_parameters": [
+    [
+      "PCW_CRYSTAL_PERIPHERAL_FREQMHZ",
+      "50"
+    ],
+    [
+      "PCW_ARMPLL_CTRL_FBDIV",
+      "26"
+    ],
+    [
+      "PCW_IOPLL_CTRL_FBDIV",
+      "20"
+    ],
+    [
+      "PCW_DDRPLL_CTRL_FBDIV",
+      "26"
+    ],
+    [
+      "PCW_ACT_FPGA0_PERIPHERAL_FREQMHZ",
+      "100.000000"
+    ],
+    [
+      "PCW_FCLK0_PERIPHERAL_CLKSRC",
+      "IO PLL"
+    ],
+    [
+      "PCW_FCLK0_PERIPHERAL_DIVISOR0",
+      "5"
+    ],
+    [
+      "PCW_FCLK0_PERIPHERAL_DIVISOR1",
+      "2"
+    ],
+    [
+      "PCW_FPGA_FCLK0_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_FPGA0_PERIPHERAL_FREQMHZ",
+      "100"
+    ],
+    [
+      "PCW_FPGA1_PERIPHERAL_FREQMHZ",
+      "50"
+    ],
+    [
+      "PCW_USE_M_AXI_GP0",
+      "1"
+    ],
+    [
+      "PCW_USE_S_AXI_GP0",
+      "1"
+    ],
+    [
+      "PCW_USE_CR_FABRIC",
+      "1"
+    ],
+    [
+      "PCW_UART0_PERIPHERAL_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_UART0_UART0_IO",
+      "MIO 14 .. 15"
+    ],
+    [
+      "PCW_UART0_BAUD_RATE",
+      "115200"
+    ],
+    [
+      "PCW_UART_PERIPHERAL_CLKSRC",
+      "IO PLL"
+    ],
+    [
+      "PCW_UART_PERIPHERAL_DIVISOR0",
+      "10"
+    ],
+    [
+      "PCW_UART_PERIPHERAL_FREQMHZ",
+      "100"
+    ],
+    [
+      "PCW_UART_PERIPHERAL_VALID",
+      "1"
+    ],
+    [
+      "PCW_SDIO0_PERIPHERAL_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_SDIO0_SDIO0_IO",
+      "MIO 40 .. 45"
+    ],
+    [
+      "PCW_SDIO_PERIPHERAL_CLKSRC",
+      "IO PLL"
+    ],
+    [
+      "PCW_SDIO_PERIPHERAL_DIVISOR0",
+      "20"
+    ],
+    [
+      "PCW_SDIO_PERIPHERAL_FREQMHZ",
+      "50"
+    ],
+    [
+      "PCW_SDIO_PERIPHERAL_VALID",
+      "1"
+    ],
+    [
+      "PCW_SD0_GRP_CD_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_SD0_GRP_CD_IO",
+      "MIO 47"
+    ],
+    [
+      "PCW_GPIO_MIO_GPIO_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_GPIO_MIO_GPIO_IO",
+      "MIO"
+    ],
+    [
+      "PCW_GPIO_PERIPHERAL_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_PRESET_BANK0_VOLTAGE",
+      "LVCMOS 3.3V"
+    ],
+    [
+      "PCW_PRESET_BANK1_VOLTAGE",
+      "LVCMOS 1.8V"
+    ],
+    [
+      "PCW_MIO_PRIMITIVE",
+      "54"
+    ],
+    [
+      "PCW_MIO_TREE_PERIPHERALS",
+      "GPIO#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#GPIO#Quad SPI Flash#ENET Reset#GPIO#GPIO#GPIO#GPIO#UART 0#UART 0#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO"
+    ],
+    [
+      "PCW_MIO_TREE_SIGNALS",
+      "gpio[0]#qspi0_ss_b#qspi0_io[0]#qspi0_io[1]#qspi0_io[2]#qspi0_io[3]/HOLD_B#qspi0_sclk#gpio[7]#qspi_fbclk#qspi_fbclk#gpio[10]#gpio[11]#gpio[12]#gpio[13]#rx#tx#tx_gpio0#tx_clk#txd[0]#txd[1]#txd[2]#txd[3]#tx_ctl#rx_clk#rxd[0]#rxd[1]#rxd[2]#rxd[3]#rx_ctl#gpio[28]#gpio[29]#gpio[30]#gpio[31]#gpio[32]#gpio[33]#gpio[34]#gpio[35]#gpio[36]#gpio[37]#gpio[38]#gpio[39]#clk#cmd#data[0]#data[1]#data[2]#data[3]#gpio[46]#gpio[47]#gpio[48]#gpio[49]#gpio[50]#gpio[51]#gpio[52]#gpio[53]"
+    ],
+    [
+      "PCW_UIPARAM_DDR_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_UIPARAM_DDR_MEMORY_TYPE",
+      "DDR 3"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BUS_WIDTH",
+      "16 Bit"
+    ],
+    [
+      "PCW_UIPARAM_DDR_FREQ_MHZ",
+      "525"
+    ],
+    [
+      "PCW_UIPARAM_DDR_PARTNO",
+      "MT41J256M16 RE-125"
+    ],
+    [
+      "PCW_UIPARAM_DDR_SPEED_BIN",
+      "DDR3_1066F"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DEVICE_CAPACITY",
+      "4096 MBits"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DRAM_WIDTH",
+      "16 Bits"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BANK_ADDR_COUNT",
+      "3"
+    ],
+    [
+      "PCW_UIPARAM_DDR_ROW_ADDR_COUNT",
+      "15"
+    ],
+    [
+      "PCW_UIPARAM_DDR_COL_ADDR_COUNT",
+      "10"
+    ],
+    [
+      "PCW_UIPARAM_DDR_CL",
+      "7"
+    ],
+    [
+      "PCW_UIPARAM_DDR_CWL",
+      "6"
+    ],
+    [
+      "PCW_UIPARAM_DDR_T_RCD",
+      "7"
+    ],
+    [
+      "PCW_UIPARAM_DDR_T_RP",
+      "7"
+    ],
+    [
+      "PCW_UIPARAM_DDR_T_RC",
+      "48.91"
+    ],
+    [
+      "PCW_UIPARAM_DDR_T_RAS_MIN",
+      "35.0"
+    ],
+    [
+      "PCW_UIPARAM_DDR_T_FAW",
+      "40.0"
+    ],
+    [
+      "PCW_UIPARAM_DDR_AL",
+      "0"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BL",
+      "8"
+    ],
+    [
+      "PCW_UIPARAM_DDR_ECC",
+      "Disabled"
+    ],
+    [
+      "PCW_UIPARAM_DDR_HIGH_TEMP",
+      "Normal (0-85)"
+    ],
+    [
+      "PCW_UIPARAM_DDR_TRAIN_WRITE_LEVEL",
+      "1"
+    ],
+    [
+      "PCW_UIPARAM_DDR_TRAIN_READ_GATE",
+      "1"
+    ],
+    [
+      "PCW_UIPARAM_DDR_TRAIN_DATA_EYE",
+      "1"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_0",
+      "0.040"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_1",
+      "0.058"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BOARD_DELAY0",
+      "0.223"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BOARD_DELAY1",
+      "0.212"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BOARD_DELAY2",
+      "0.085"
+    ],
+    [
+      "PCW_UIPARAM_DDR_BOARD_DELAY3",
+      "0.092"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_0_PACKAGE_LENGTH",
+      "105.056"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_1_PACKAGE_LENGTH",
+      "66.904"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_0_PROPOGATION_DELAY",
+      "160"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_1_PROPOGATION_DELAY",
+      "160"
+    ],
+    [
+      "PCW_PACKAGE_DDR_BOARD_DELAY0",
+      "0.223"
+    ],
+    [
+      "PCW_PACKAGE_DDR_BOARD_DELAY1",
+      "0.212"
+    ],
+    [
+      "PCW_UIPARAM_DDR_CLOCK_0_LENGTH_MM",
+      "25.8"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQ_0_LENGTH_MM",
+      "16.5"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_0_LENGTH_MM",
+      "15.6"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQS_1_LENGTH_MM",
+      "18.8"
+    ],
+    [
+      "PCW_UIPARAM_DDR_DQ_1_LENGTH_MM",
+      "18"
+    ],
+    [
+      "PCW_UIPARAM_DDR_ADV_ENABLE",
+      "0"
+    ],
+    [
+      "PCW_UIPARAM_DDR_CLOCK_STOP_EN",
+      "0"
+    ],
+    [
+      "PCW_UIPARAM_DDR_USE_INTERNAL_VREF",
+      "0"
+    ]
   ]
 }

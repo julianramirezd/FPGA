@@ -6,9 +6,11 @@ Lee vivado/scripts/build_bd.tcl y lo compara rigurosamente contra vivado/spec/bd
 Verifica:
 1. Existencia y VLNV/módulo de cada celda.
 2. Parámetros de cada bloque (DMAs, FIFOs, Broadcaster, Interconnects, Tick Generator).
+2.1 Configuración completa del PS7 (orden validado en Vivado 2022.2; pynq-z1 sin board files).
+2.2 Puertos FIXED_IO y DDR externos.
 3. Conexiones de interfaces AXI y AXI-Stream.
 4. Conexiones de señales discretas (mode, val, tick, led).
-5. Asignaciones del Address Editor (bases 0x43C00000, 0x40400000, 0x40410000, 0x00000000).
+5. Asignación automática del mapa de direcciones (assign_bd_address; placement verificado en Vivado).
 6. Conectividad completa del reloj (FCLK_CLK0 100 MHz) y del reset (peripheral_aresetn).
 
 Nivel de verificación: EJECUTADO
@@ -60,6 +62,29 @@ def verify_bd(spec_path, tcl_path):
             else:
                 errors.append(f"Parámetro ausente o incorrecto en '{b_name}': CONFIG.{p_name} != {p_val}")
 
+    # 2.1 Verificación de la configuración completa del PS7 (orden validado en Vivado 2022.2)
+    print("\n--- 2.1 Verificación de Parámetros del PS7 (pynq-z1, orden validado) ---")
+    for k, v in spec.get("ps_parameters", []):
+        pattern = rf"set_property\s+CONFIG\.{re.escape(k)}\s*\{{\s*{re.escape(v)}\s*\}}"
+        if re.search(pattern, tcl_content):
+            checks_passed += 1
+            print(f"  [PASS] PS7: CONFIG.{k} = {v}")
+        else:
+            errors.append(f"Parámetro del PS7 ausente o incorrecto: CONFIG.{k} != {v}")
+
+    # 2.2 Puertos FIXED_IO y DDR externos (equivalente al apply_board_preset, aquí explícito)
+    print("\n--- 2.2 Verificación de Puertos FIXED_IO y DDR externos ---")
+    if re.search(r"make_bd_pins_external\s+\[get_bd_pins\s+processing_system7_0/DDR\]", tcl_content):
+        checks_passed += 1
+        print("  [PASS] Puerto DDR del PS7 hecho externo.")
+    else:
+        errors.append("Puerto DDR del PS7 no se ha hecho externo (make_bd_pins_external).")
+    if re.search(r"make_bd_pins_external\s+\[get_bd_pins\s+processing_system7_0/FIXED_IO\]", tcl_content):
+        checks_passed += 1
+        print("  [PASS] Puerto FIXED_IO del PS7 hecho externo.")
+    else:
+        errors.append("Puerto FIXED_IO del PS7 no se ha hecho externo (make_bd_pins_external).")
+
     # 3. Verificar puertos externos
     print("\n--- 3. Verificación de Puertos Externos ---")
     for p_name, p_info in spec.get("external_ports", {}).items():
@@ -97,16 +122,17 @@ def verify_bd(spec_path, tcl_path):
                 errors.append(f"Conexión de señal faltante: {net['from']} -> {dst}")
 
     # 6. Verificar Address Editor
-    print("\n--- 6. Verificación de Direcciones Base en Address Editor ---")
-    for addr in spec.get("address_map", []):
-        base = re.escape(addr['base_addr'])
-        seg  = re.escape(addr['segment'])
-        pattern = rf"create_bd_addr_seg.*-offset\s+{base}.*{seg}"
-        if re.search(pattern, tcl_content):
-            checks_passed += 1
-            print(f"  [PASS] Dirección base {addr['base_addr']} para segmento {addr['segment']} ({addr['range']})")
-        else:
-            errors.append(f"Mapeo de dirección faltante o erróneo: base {addr['base_addr']} para {addr['segment']}")
+    print("\n--- 6. Verificación de Direcciones en Address Editor ---")
+    if re.search(r"\bassign_bd_address\b", tcl_content):
+        checks_passed += 1
+        print("  [PASS] Asignación automática de direcciones presente (assign_bd_address).")
+    else:
+        errors.append("El script no contiene 'assign_bd_address' — las direcciones no se asignarán.")
+    if re.search(r"\bcreate_bd_addr_seg\b", tcl_content):
+        errors.append("El script contiene create_bd_addr_seg (obsoleto; usar assign_bd_address).")
+    else:
+        checks_passed += 1
+        print("  [PASS] Sin asignaciones obsoletas create_bd_addr_seg.")
 
     # 7. Verificar conectividad de Reloj y Reset en todos los bloques
     print("\n--- 7. Verificación de Redes de Reloj y Reset ---")

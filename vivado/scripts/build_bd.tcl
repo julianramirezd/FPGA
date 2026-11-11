@@ -9,7 +9,7 @@ set proj_dir  "./vivado/build_hardware"
 set part_name "xc7z020clg400-1"
 set board_part "www.digilentinc.com:pynq-z1:part0:1.0"
 
-puts "==> [ETAPA 3] Creando proyecto $proj_name para PYNQ-Z1..."
+puts "==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z1..."
 create_project -force $proj_name $proj_dir -part $part_name
 catch { set_property board_part $board_part [current_project] }
 set_property target_language VHDL [current_project]
@@ -36,8 +36,90 @@ current_bd_design "hardware"
 # 1. Instanciación y parametrización de bloques
 puts "==> Creando celda IP processing_system7_0 (xilinx.com:ip:processing_system7:5.5)..."
 create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7:5.5 processing_system7_0
-catch { apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 -config {make_external "FIXED_IO, DDR" apply_board_preset "1"} [get_bd_cells processing_system7_0] }
-set_property -dict [list CONFIG.PCW_USE_M_AXI_GP0 {1} CONFIG.PCW_USE_S_AXI_GP0 {1} CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {100}] [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_CRYSTAL_PERIPHERAL_FREQMHZ {50} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_ARMPLL_CTRL_FBDIV {26} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_IOPLL_CTRL_FBDIV {20} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_DDRPLL_CTRL_FBDIV {26} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_ACT_FPGA0_PERIPHERAL_FREQMHZ {100.000000} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_FCLK0_PERIPHERAL_CLKSRC {IO PLL} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_FCLK0_PERIPHERAL_DIVISOR0 {5} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_FCLK0_PERIPHERAL_DIVISOR1 {2} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_FPGA_FCLK0_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {100} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_FPGA1_PERIPHERAL_FREQMHZ {50} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_USE_M_AXI_GP0 {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_USE_S_AXI_GP0 {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_USE_CR_FABRIC {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART0_PERIPHERAL_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART0_UART0_IO {MIO 14 .. 15} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART0_BAUD_RATE {115200} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART_PERIPHERAL_CLKSRC {IO PLL} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART_PERIPHERAL_DIVISOR0 {10} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART_PERIPHERAL_FREQMHZ {100} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UART_PERIPHERAL_VALID {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SDIO0_PERIPHERAL_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SDIO0_SDIO0_IO {MIO 40 .. 45} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SDIO_PERIPHERAL_CLKSRC {IO PLL} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SDIO_PERIPHERAL_DIVISOR0 {20} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SDIO_PERIPHERAL_FREQMHZ {50} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SDIO_PERIPHERAL_VALID {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SD0_GRP_CD_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_SD0_GRP_CD_IO {MIO 47} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_GPIO_MIO_GPIO_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_GPIO_MIO_GPIO_IO {MIO} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_GPIO_PERIPHERAL_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_PRESET_BANK0_VOLTAGE {LVCMOS 3.3V} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_PRESET_BANK1_VOLTAGE {LVCMOS 1.8V} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_MIO_PRIMITIVE {54} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_MIO_TREE_PERIPHERALS {GPIO#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#GPIO#Quad SPI Flash#ENET Reset#GPIO#GPIO#GPIO#GPIO#UART 0#UART 0#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_MIO_TREE_SIGNALS {gpio[0]#qspi0_ss_b#qspi0_io[0]#qspi0_io[1]#qspi0_io[2]#qspi0_io[3]/HOLD_B#qspi0_sclk#gpio[7]#qspi_fbclk#qspi_fbclk#gpio[10]#gpio[11]#gpio[12]#gpio[13]#rx#tx#tx_gpio0#tx_clk#txd[0]#txd[1]#txd[2]#txd[3]#tx_ctl#rx_clk#rxd[0]#rxd[1]#rxd[2]#rxd[3]#rx_ctl#gpio[28]#gpio[29]#gpio[30]#gpio[31]#gpio[32]#gpio[33]#gpio[34]#gpio[35]#gpio[36]#gpio[37]#gpio[38]#gpio[39]#clk#cmd#data[0]#data[1]#data[2]#data[3]#gpio[46]#gpio[47]#gpio[48]#gpio[49]#gpio[50]#gpio[51]#gpio[52]#gpio[53]} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_ENABLE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_MEMORY_TYPE {DDR 3} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BUS_WIDTH {16 Bit} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_FREQ_MHZ {525} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_PARTNO {MT41J256M16 RE-125} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_SPEED_BIN {DDR3_1066F} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DEVICE_CAPACITY {4096 MBits} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DRAM_WIDTH {16 Bits} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BANK_ADDR_COUNT {3} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_ROW_ADDR_COUNT {15} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_COL_ADDR_COUNT {10} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_CL {7} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_CWL {6} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_T_RCD {7} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_T_RP {7} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_T_RC {48.91} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_T_RAS_MIN {35.0} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_T_FAW {40.0} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_AL {0} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BL {8} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_ECC {Disabled} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_HIGH_TEMP {Normal (0-85)} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_TRAIN_WRITE_LEVEL {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_TRAIN_READ_GATE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_TRAIN_DATA_EYE {1} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_0 {0.040} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_TO_CLK_DELAY_1 {0.058} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY0 {0.223} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY1 {0.212} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY2 {0.085} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_BOARD_DELAY3 {0.092} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_0_PACKAGE_LENGTH {105.056} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_1_PACKAGE_LENGTH {66.904} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_0_PROPOGATION_DELAY {160} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_1_PROPOGATION_DELAY {160} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_PACKAGE_DDR_BOARD_DELAY0 {0.223} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_PACKAGE_DDR_BOARD_DELAY1 {0.212} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_CLOCK_0_LENGTH_MM {25.8} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQ_0_LENGTH_MM {16.5} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_0_LENGTH_MM {15.6} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQS_1_LENGTH_MM {18.8} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_DQ_1_LENGTH_MM {18} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_ADV_ENABLE {0} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_CLOCK_STOP_EN {0} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_UIPARAM_DDR_USE_INTERNAL_VREF {0} [get_bd_cells processing_system7_0]
+make_bd_pins_external [get_bd_pins processing_system7_0/DDR]
+make_bd_pins_external [get_bd_pins processing_system7_0/FIXED_IO]
 
 puts "==> Creando celda IP rst_ps7_0_100M (xilinx.com:ip:proc_sys_reset:5.0)..."
 create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_ps7_0_100M
@@ -63,11 +145,11 @@ set_property -dict [list CONFIG.c_include_sg {0} CONFIG.c_include_mm2s {0} CONFI
 
 puts "==> Creando celda IP fifo_generator_0 (xilinx.com:ip:fifo_generator:13.2)..."
 create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_generator_0
-set_property -dict [list CONFIG.INTERFACE_TYPE {AXI_STREAM} CONFIG.Clock_Type_AXI {Common_Clock} CONFIG.TDATA_NUM_BYTES {4} CONFIG.Has_TLAST {true} CONFIG.Has_TKEEP {true} CONFIG.TUSER_WIDTH {0} CONFIG.Input_Depth_axis {16}] [get_bd_cells fifo_generator_0]
+set_property -dict [list CONFIG.INTERFACE_TYPE {AXI_STREAM} CONFIG.Clock_Type_AXI {Common_Clock} CONFIG.TDATA_NUM_BYTES {4} CONFIG.TUSER_WIDTH {0} CONFIG.Input_Depth_axis {16} CONFIG.HAS_TLAST {true} CONFIG.HAS_TKEEP {true}] [get_bd_cells fifo_generator_0]
 
 puts "==> Creando celda IP fifo_generator_1 (xilinx.com:ip:fifo_generator:13.2)..."
 create_bd_cell -type ip -vlnv xilinx.com:ip:fifo_generator:13.2 fifo_generator_1
-set_property -dict [list CONFIG.INTERFACE_TYPE {AXI_STREAM} CONFIG.Clock_Type_AXI {Common_Clock} CONFIG.TDATA_NUM_BYTES {4} CONFIG.Has_TLAST {true} CONFIG.Has_TKEEP {true} CONFIG.TUSER_WIDTH {0} CONFIG.Input_Depth_axis {16}] [get_bd_cells fifo_generator_1]
+set_property -dict [list CONFIG.INTERFACE_TYPE {AXI_STREAM} CONFIG.Clock_Type_AXI {Common_Clock} CONFIG.TDATA_NUM_BYTES {4} CONFIG.TUSER_WIDTH {0} CONFIG.Input_Depth_axis {16} CONFIG.HAS_TLAST {true} CONFIG.HAS_TKEEP {true}] [get_bd_cells fifo_generator_1]
 
 puts "==> Creando celda IP axis_broadcaster_0 (xilinx.com:ip:axis_broadcaster:1.1)..."
 create_bd_cell -type ip -vlnv xilinx.com:ip:axis_broadcaster:1.1 axis_broadcaster_0
@@ -122,14 +204,15 @@ connect_bd_net [get_bd_pins rst_ps7_0_100M/interconnect_aresetn] [get_bd_pins ps
 connect_bd_net [get_bd_pins rst_ps7_0_100M/peripheral_aresetn] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/M02_ARESETN] [get_bd_pins axi_mem_intercon/S00_ARESETN] [get_bd_pins axi_mem_intercon/S01_ARESETN] [get_bd_pins axi_mem_intercon/M00_ARESETN] [get_bd_pins RegisterControl_leds_0/s00_axi_aresetn] [get_bd_pins axi_dma_reception/axi_resetn] [get_bd_pins axi_dma_transmission/axi_resetn] [get_bd_pins fifo_generator_0/s_aresetn] [get_bd_pins axis_broadcaster_0/aresetn] [get_bd_pins stream_transform_0/aresetn] [get_bd_pins fifo_generator_1/s_aresetn] [get_bd_pins fsm_controller_0/rst] [get_bd_pins tick_generator_0/rst]
 
 # 6. Asignación del Mapa de Direcciones (Address Editor)
-create_bd_addr_seg -range 64K -offset 0x43C00000 [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs RegisterControl_leds_0/S00_AXI/reg0] SEG_RegisterControl_leds_0_S00_AXI_reg0
-create_bd_addr_seg -range 64K -offset 0x40400000 [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs axi_dma_reception/S_AXI_LITE/Reg] SEG_axi_dma_reception_S_AXI_LITE_Reg
-create_bd_addr_seg -range 64K -offset 0x40410000 [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs axi_dma_transmission/S_AXI_LITE/Reg] SEG_axi_dma_transmission_S_AXI_LITE_Reg
-create_bd_addr_seg -range 512M -offset 0x00000000 [get_bd_addr_spaces axi_dma_reception/Data_MM2S] [get_bd_addr_segs processing_system7_0/S_AXI_GP0/GP0_DDR_LOWOCM] SEG_processing_system7_0_S_AXI_GP0_GP0_DDR_LOWOCM
-create_bd_addr_seg -range 512M -offset 0x00000000 [get_bd_addr_spaces axi_dma_transmission/Data_S2MM] [get_bd_addr_segs processing_system7_0/S_AXI_GP0/GP0_DDR_LOWOCM] SEG_processing_system7_0_S_AXI_GP0_GP0_DDR_LOWOCM
+#    Con esta configuración del PS7 (sin board files de pynq-z1), el asignador
+#    de Vivado coloca los periféricos exactamente en los rangos de la guía
+#    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):
+#    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),
+#    0x40400000 DMA reception (64K), 0x40410000 DMA transmission (64K).
+assign_bd_address
 
 # 7. Validación del diseño de bloques
-puts "==> [ETAPA 3] Validando Block Design (validate_bd_design)..."
+puts "==> ETAPA 3: Validando Block Design (validate_bd_design)..."
 validate_bd_design
 save_bd_design
 
@@ -140,11 +223,11 @@ add_files -norecurse $wrapper_file
 update_compile_order -fileset sources_1
 
 # 9. Síntesis, Implementación y Generación de Bitstream
-puts "==> [ETAPA 3] Lanzando síntesis e implementación hasta bitstream..."
+puts "==> ETAPA 3: Lanzando síntesis e implementación hasta bitstream..."
 launch_runs impl_1 -to_step write_bitstream -jobs 4
 wait_on_run impl_1
 
 # 10. Exportar Plataforma de Hardware (hardware_wrapper.xsa)
-puts "==> [ETAPA 3] Exportando hardware_wrapper.xsa con bitstream incluido..."
+puts "==> ETAPA 3: Exportando hardware_wrapper.xsa con bitstream incluido..."
 write_hw_platform -fixed -include_bit -force -file hardware_wrapper.xsa
-puts "==> [ETAPA 3] Block design y hardware_wrapper.xsa completados exitosamente."
+puts "==> ETAPA 3: Block design y hardware_wrapper.xsa completados exitosamente."

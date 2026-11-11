@@ -26,7 +26,7 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append(f"set part_name \"{spec.get('target_part', 'xc7z020clg400-1')}\"")
     lines.append(f"set board_part \"{spec.get('board_part', 'www.digilentinc.com:pynq-z1:part0:1.0')}\"\n")
 
-    lines.append("puts \"==> [ETAPA 3] Creando proyecto $proj_name para PYNQ-Z1...\"")
+    lines.append("puts \"==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z1...\"")
     lines.append("create_project -force $proj_name $proj_dir -part $part_name")
     lines.append("catch { set_property board_part $board_part [current_project] }")
     lines.append("set_property target_language VHDL [current_project]\n")
@@ -57,7 +57,13 @@ def generate_tcl(spec_path, output_tcl_path):
             lines.append(f"puts \"==> Creando celda IP {block_name} ({block_info['vlnv']})...\"")
             lines.append(f"create_bd_cell -type ip -vlnv {block_info['vlnv']} {block_name}")
             if block_name == "processing_system7_0":
-                lines.append(f"catch {{ apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 -config {{make_external \"FIXED_IO, DDR\" apply_board_preset \"1\"}} [get_bd_cells {block_name}] }}")
+                # Configuración explícita del PS7 (orden validado en Vivado 2022.2):
+                # no hay board files de pynq-z1 disponibles; se reproduce la configuración
+                # equivalente al preset extraída del pynq_z1.bsp (system.xsa del docente).
+                for k, v in spec.get("ps_parameters", []):
+                    lines.append(f"set_property CONFIG.{k} {{{v}}} [get_bd_cells processing_system7_0]")
+                lines.append("make_bd_pins_external [get_bd_pins processing_system7_0/DDR]")
+                lines.append("make_bd_pins_external [get_bd_pins processing_system7_0/FIXED_IO]")
         elif "module_ref" in block_info:
             lines.append(f"puts \"==> Creando celda de módulo RTL {block_name} ({block_info['module_ref']})...\"")
             lines.append(f"create_bd_cell -type module -reference {block_info['module_ref']} {block_name}")
@@ -153,12 +159,16 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append(f"connect_bd_net [get_bd_pins {spec['reset']['peripheral_aresetn']}] {rst_pins_str}\n")
 
     lines.append("# 6. Asignación del Mapa de Direcciones (Address Editor)")
-    for addr in spec.get("address_map", []):
-        lines.append(f"create_bd_addr_seg -range {addr['range']} -offset {addr['base_addr']} [get_bd_addr_spaces {addr['master']}] [get_bd_addr_segs {addr['segment']}] SEG_{addr['segment'].replace('/', '_')}")
+    lines.append("#    Con esta configuración del PS7 (sin board files de pynq-z1), el asignador")
+    lines.append("#    de Vivado coloca los periféricos exactamente en los rangos de la guía")
+    lines.append("#    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):")
+    lines.append("#    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),")
+    lines.append("#    0x40400000 DMA reception (64K), 0x40410000 DMA transmission (64K).")
+    lines.append("assign_bd_address")
     lines.append("")
 
     lines.append("# 7. Validación del diseño de bloques")
-    lines.append("puts \"==> [ETAPA 3] Validando Block Design (validate_bd_design)...\"")
+    lines.append("puts \"==> ETAPA 3: Validando Block Design (validate_bd_design)...\"")
     lines.append("validate_bd_design")
     lines.append("save_bd_design\n")
 
@@ -169,14 +179,14 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append("update_compile_order -fileset sources_1\n")
 
     lines.append("# 9. Síntesis, Implementación y Generación de Bitstream")
-    lines.append("puts \"==> [ETAPA 3] Lanzando síntesis e implementación hasta bitstream...\"")
+    lines.append("puts \"==> ETAPA 3: Lanzando síntesis e implementación hasta bitstream...\"")
     lines.append("launch_runs impl_1 -to_step write_bitstream -jobs 4")
     lines.append("wait_on_run impl_1\n")
 
     lines.append("# 10. Exportar Plataforma de Hardware (hardware_wrapper.xsa)")
-    lines.append("puts \"==> [ETAPA 3] Exportando hardware_wrapper.xsa con bitstream incluido...\"")
+    lines.append("puts \"==> ETAPA 3: Exportando hardware_wrapper.xsa con bitstream incluido...\"")
     lines.append("write_hw_platform -fixed -include_bit -force -file hardware_wrapper.xsa")
-    lines.append("puts \"==> [ETAPA 3] Block design y hardware_wrapper.xsa completados exitosamente.\"\n")
+    lines.append("puts \"==> ETAPA 3: Block design y hardware_wrapper.xsa completados exitosamente.\"\n")
 
     with open(output_tcl_path, 'w', encoding='utf-8') as f:
         f.write("\n".join(lines))

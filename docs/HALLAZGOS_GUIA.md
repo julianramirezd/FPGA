@@ -92,7 +92,21 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ---
 
-### 10. `sd_prepare.sh` verificado solo sintácticamente (por seguridad)
+### 10. Construcción del Block Design exige Vivado real (Vivado headless OK)
+- **Descripción:** La creación del BD vía `build_bd.tcl` nunca se había ejecutado; la fidelidad se comprobaba solo con el verificador estático.
+- **Análisis:** Al ejecutarlo en Vivado 2022.2 (Linux) apareció un bug Tcl latente: `puts "==> [ETAPA 3] ..."` — los corchetes se interpretan como sustitución de comando (`invalid command name "ETAPA"`).
+- **Resolución:** `generate_bd_tcl.py` corregido (mensajes sin corchetes) y la construcción completa (BD → wrapper → bitstream → `.xsa`) ejecutada en VM. Ver `docs/ESTADO.md`.
+
+---
+
+### 11. `sd_prepare.sh` verificado solo sintácticamente (por seguridad)
 - **Descripción:** Contiene `parted`, `mkfs.vfat`, `mkfs.ext4`, `mount`/`umount` sobre un dispositivo de bloque.
 - **Análisis:** Ejecutarlo sobre el dispositivo equivocado destruiría datos del sistema. Las instrucciones prohiben ejecutar `dd`/`mkfs`/`parted` sobre dispositivos de bloque.
 - **Resolución:** Script entregado **solo como generado** (`bash -n` OK); su ejecución exige que el estudiante indique explícitamente el dispositivo SD correcto y asuma los riesgos. Advertido en la cabecera del script y en el checklist (`docs/CHECKLIST_ESTUDIANTE.md`, Fase 5-6).
+
+---
+
+### 12. Board files de la PYNQ-Z1 inexistentes en Vivado 2022.2; PS7 configurado desde el BSP del docente
+- **Descripción:** El flujo de la guía asume `apply_bd_automation ... apply_board_preset`, es decir, board files de Digilent/PYNQ-Z1 instalados.
+- **Análisis:** En Vivado 2022.2 integrado no aparecen los board files de la PYNQ-Z1 ni vía catálogo (`xhub`, `get_board_parts`), ni vía repo Digilent/vivado-boards (no incluye pynq-z1), ni vía websearch (bloqueado 402/404). Se confirmó que los equivalentes Vivado 2022.2 son solo plataformas Xilinx (VCU/KCU/…), sin pynq-z1.
+- **Resolución:** La configuración completa del PS7 (DDR3, 16 bits, 525 MHz, MT41J256M16, banco 3/fila 15/col 10, UART0 115200 en MIO 14/15, SD0 + CD, QSPI, FCLK0=100 MHz, GP0) se reconstruye desde el `system.xsa` incluido en `PYNQ.../PetaLinuxFiles/pynq_z1.bsp` (configuración del docente para PYNQ-Z1, con la portabilidad exacta de Vivado/Vitis 2022.2 y la guía). Las propiedades validan contra el IP correctmente (orden: `PCW_PRESET_*` → `PCW_MIO_*` → resto, evitando el conflicto USB/QSPI/ENET compartido). El build de prueba confirmó `validate_bd_design` correcto.
