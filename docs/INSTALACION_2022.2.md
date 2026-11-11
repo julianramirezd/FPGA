@@ -146,8 +146,9 @@ validate_bd_design; save_bd_design
 ## 10. Estado actual (2026-11-11)
 
 - [x] VM definida: `ubuntu-jammy.qcow2` 200 GB (sparse) creado en `~/VMs/pynq-z1-2022.2/`
-- [x] ISO Ubuntu 22.04.5 descargando (verificación SHA256 automática al terminar)
-- [ ] Instalar Ubuntu Server 22.04 en la VM (§3) — `[requiere tu teclado en la ventana QEMU]`
+- [x] ISO Ubuntu 22.04.5 descargada (SHA256 verificado)
+- [x] Instalar Ubuntu Server 22.04 en la VM (§3) — **EJECUTADO** (2026-11-11): arranca y responde por SSH `localhost:2222` (usuario `julian`, hostname `fisica`, Ubuntu 22.04.5 LTS, kernel 5.15.0-203-generic, KVM `q35`). Menú de arranque OK. Único aviso "Failed unmounting /cdrom" esperado (ISO virtual abierta en QEMU).
+- [x] Script de lanzamiento: `~/VMs/pynq-z1-2022.2/launch_vm.sh` (sin `-cdrom`)
 - [ ] Dependencias PetaLinux (§4) · Vivado+Vitis 2022.2 (§5) · PetaLinux 2022.2 (§6) — `[AMD, requiere tu cuenta]`
 - [ ] Board files Digilent (§7)
 - [ ] Ejecutar `docs/CHECKLIST_ESTUDIANTE.md` Fases 1–5
