@@ -158,8 +158,8 @@ validate_bd_design; save_bd_design
 - [x] Disco LVM extendido: `/` = 195 GB (−6% uso) — **EJECUTADO**
 - [x] Instaladores copiados a la VM (scp) y verificados: `Xilinx_Unified_2022.2_1014_8888_Lin64.bin` (272 MB) y `petalinux-v2022.2-10141622-installer.run` (2.6 GB, MD5 `8ee3e168ed891b467d248789cea8e484` ✅)
 - [x] `wi_authentication_key` generada (AuthTokenGen, vía consola interactiva del usuario)
-- [ ] Vivado + Vitis 2022.2 (§5) — **EJECUTADO en background 2026-11-11** (paso previo falló por ruta relativa del config; relanzado con ruta absoluta; logs `vitis_install.log`/`vivado_install.log`)
-- [ ] PetaLinux 2022.2 (§6) — comando preparado: `./petalinux-v2022.2-10141622-installer.run --dir /home/julian/petalinux/2022.2 --platform arm`
-- [ ] Board files Digilent (§7)
+- [x] Vivado + Vitis 2022.2 (§5) — **EJECUTADO** en VM (2026-11-11): Vitis instaló primero e incluye Vivado; `vitis -version`/`vivado -version` OK; `xsct` operativo con `xvfb-run`; creación de plataforma (standalone + freertos10_xilinx, tick 1000 Hz, heap ≥ 64 KB) correcta; apps `main_baremetal.elf` y `main_freertos.elf` compiladas con `xsct` (EXIT:0, 0 warnings). Hardware NO verificado aún.
+- [x] PetaLinux 2022.2 (§6) — **INSTALADO** (2026-11-11, en `/home/julian/` tras cadena `yes |` con EULA; SDK funcional: `petalinux-util --version` OK tras `source /home/julian/settings.sh`). `petalinux-create -t project -s pynq_z1.bsp` OK → proyecto `pynq_z1` en `/home/julian/ProjectVM/pynq_z1`. `petalinux-build` en curso.
+- [x] Board files Digilent (§7) — **NO DISPONIBLES** en Vivado 2022.2 (ni catálogo, ni repo, ni web). Alternativa justificada en `docs/HALLAZGOS_GUIA.md` §12: PS7 configurado desde el preset del BSP del docente; BD validada por Vivado 2022.2 (validate_bd_design OK, bitstream generado, 0 errores).
 - [ ] Ejecutar `docs/CHECKLIST_ESTUDIANTE.md` Fases 1–5
 - [ ] Cuando haya placa: Fases 5–7 + `[PENDIENTE-ESTUDIANTE]` en `docs/guia_completa.md`

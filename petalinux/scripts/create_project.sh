@@ -5,8 +5,8 @@
 # ==============================================================================
 set -euo pipefail
 
-PETALINUX_SETTINGS="/opt/petalinux/2022.2/settings.sh"
-BSP_PATH="${1:-../ProcesamientoAvanzadoFPGA/PracticaInstrumentacion/PetalinuxFiles/pynq_z1.bsp}"
+PETALINUX_SETTINGS="${PETALINUX_SETTINGS:-/home/julian/settings.sh}"
+BSP_PATH="${1:-./pynq_z1.bsp}"
 PROJECT_NAME="pynq_z1"
 
 echo "==> [PETALINUX] Verificando entorno PetaLinux..."
