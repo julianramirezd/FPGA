@@ -149,7 +149,13 @@ validate_bd_design; save_bd_design
 - [x] ISO Ubuntu 22.04.5 descargada (SHA256 verificado)
 - [x] Instalar Ubuntu Server 22.04 en la VM (§3) — **EJECUTADO** (2026-11-11): arranca y responde por SSH `localhost:2222` (usuario `julian`, hostname `fisica`, Ubuntu 22.04.5 LTS, kernel 5.15.0-203-generic, KVM `q35`). Menú de arranque OK. Único aviso "Failed unmounting /cdrom" esperado (ISO virtual abierta en QEMU).
 - [x] Script de lanzamiento: `~/VMs/pynq-z1-2022.2/launch_vm.sh` (sin `-cdrom`)
-- [ ] Dependencias PetaLinux (§4) · Vivado+Vitis 2022.2 (§5) · PetaLinux 2022.2 (§6) — `[AMD, requiere tu cuenta]`
+- [x] Dependencias instaladas (§4): Ubuntu 22.04.5 actualizado + toolchain (`gcc g++ make cmake autoconf bison flex python3-pexpect ...`) — **EJECUTADO** 2026-11-11
+- [x] SSH por clave desde Fedora (`ssh -p 2222 julian@localhost`, key ed25519 `id_ed25519`, sin password)
+- [x] Disco LVM extendido: `/` = 195 GB (−6% uso) — **EJECUTADO**
+- [x] Instaladores copiados a la VM (scp) y verificados: `Xilinx_Unified_2022.2_1014_8888_Lin64.bin` (272 MB) y `petalinux-v2022.2-10141622-installer.run` (2.6 GB, MD5 `8ee3e168ed891b467d248789cea8e484` ✅)
+- [x] `wi_authentication_key` generada (AuthTokenGen, vía consola interactiva del usuario)
+- [ ] Vivado + Vitis 2022.2 (§5) — **EJECUTADO en background 2026-11-11** (paso previo falló por ruta relativa del config; relanzado con ruta absoluta; logs `vitis_install.log`/`vivado_install.log`)
+- [ ] PetaLinux 2022.2 (§6) — comando preparado: `./petalinux-v2022.2-10141622-installer.run --dir /home/julian/petalinux/2022.2 --platform arm`
 - [ ] Board files Digilent (§7)
 - [ ] Ejecutar `docs/CHECKLIST_ESTUDIANTE.md` Fases 1–5
 - [ ] Cuando haya placa: Fases 5–7 + `[PENDIENTE-ESTUDIANTE]` en `docs/guia_completa.md`
