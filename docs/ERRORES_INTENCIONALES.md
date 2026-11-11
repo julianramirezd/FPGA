@@ -98,22 +98,22 @@ Este documento registra de manera exhaustiva todos los huecos intencionales (`<?
 
 ## 4. `petalinux/app/fpga_ctl.c`
 
-1. **Línea 125:**
+1. **Línea 150** (original 125):
    - **Hueco original:** `wr(dma_tx, MM2S_DMACR, <???>);`
    - **Corrección:** `wr(dma_tx, MM2S_DMACR, CR_RESET);`
    - **Justificación:** Emite la orden de reset por software al canal MM2S mediante la macro local `CR_RESET`.
 
-2. **Línea 131:**
+2. **Línea 156** (original 131):
    - **Hueco original:** `wr(dma_tx, <???>, 0x7000);`
    - **Corrección:** `wr(dma_tx, MM2S_DMASR, 0x7000);`
    - **Justificación:** Limpia los flags de interrupción en el registro de estado `MM2S_DMASR` del controlador DMA.
 
-3. **Línea 134:**
+3. **Línea 159** (original 134):
    - **Hueco original:** `wr(dma_tx, MM2S_DMACR, <???>);`
    - **Corrección:** `wr(dma_tx, MM2S_DMACR, CR_RUN);`
    - **Justificación:** Habilita el procesamiento del canal MM2S activando el bit de ejecución `CR_RUN`.
 
-4. **Línea 143:**
+4. **Línea 168** (original 143):
    - **Hueco original:** `if (dma_wait(<???>, MM2S_DMASR, "MM2S")) return -1;`
    - **Corrección:** `if (dma_wait(dma_tx, MM2S_DMASR, "MM2S")) return -1;`
    - **Justificación:** Espera la finalización de la transferencia en el canal MM2S pasando el puntero de mapeo virtual `dma_tx`.

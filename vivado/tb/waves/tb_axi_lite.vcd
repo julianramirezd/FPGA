@@ -1,0 +1,669 @@
+$date
+  Tue Nov 10 19:58:17 2026
+$end
+$version
+  GHDL v0
+$end
+$timescale
+  1 fs
+$end
+$scope module standard $end
+$upscope $end
+$scope module textio $end
+$upscope $end
+$scope module std_logic_1164 $end
+$upscope $end
+$scope module numeric_std $end
+$upscope $end
+$scope module tb_axi_lite $end
+$var reg 1 ! aclk $end
+$var reg 1 " aresetn $end
+$var reg 3 # mode[2:0] $end
+$var reg 4 $ val[3:0] $end
+$var reg 4 % awaddr[3:0] $end
+$var reg 3 & awprot[2:0] $end
+$var reg 1 ' awvalid $end
+$var reg 1 ( awready $end
+$var reg 32 ) wdata[31:0] $end
+$var reg 4 * wstrb[3:0] $end
+$var reg 1 + wvalid $end
+$var reg 1 , wready $end
+$var reg 2 - bresp[1:0] $end
+$var reg 1 . bvalid $end
+$var reg 1 / bready $end
+$var reg 4 0 araddr[3:0] $end
+$var reg 3 1 arprot[2:0] $end
+$var reg 1 2 arvalid $end
+$var reg 1 3 arready $end
+$var reg 32 4 rdata[31:0] $end
+$var reg 2 5 rresp[1:0] $end
+$var reg 1 6 rvalid $end
+$var reg 1 7 rready $end
+$var reg 1 8 sim_done $end
+$scope module dut $end
+$var reg 3 9 mode[2:0] $end
+$var reg 4 : val[3:0] $end
+$var reg 1 ; s00_axi_aclk $end
+$var reg 1 < s00_axi_aresetn $end
+$var reg 4 = s00_axi_awaddr[3:0] $end
+$var reg 3 > s00_axi_awprot[2:0] $end
+$var reg 1 ? s00_axi_awvalid $end
+$var reg 1 @ s00_axi_awready $end
+$var reg 32 A s00_axi_wdata[31:0] $end
+$var reg 4 B s00_axi_wstrb[3:0] $end
+$var reg 1 C s00_axi_wvalid $end
+$var reg 1 D s00_axi_wready $end
+$var reg 2 E s00_axi_bresp[1:0] $end
+$var reg 1 F s00_axi_bvalid $end
+$var reg 1 G s00_axi_bready $end
+$var reg 4 H s00_axi_araddr[3:0] $end
+$var reg 3 I s00_axi_arprot[2:0] $end
+$var reg 1 J s00_axi_arvalid $end
+$var reg 1 K s00_axi_arready $end
+$var reg 32 L s00_axi_rdata[31:0] $end
+$var reg 2 M s00_axi_rresp[1:0] $end
+$var reg 1 N s00_axi_rvalid $end
+$var reg 1 O s00_axi_rready $end
+$scope module registercontrol_leds_v1_0_s00_axi_inst $end
+$var reg 3 P mode[2:0] $end
+$var reg 4 Q val[3:0] $end
+$var reg 1 R s_axi_aclk $end
+$var reg 1 S s_axi_aresetn $end
+$var reg 4 T s_axi_awaddr[3:0] $end
+$var reg 3 U s_axi_awprot[2:0] $end
+$var reg 1 V s_axi_awvalid $end
+$var reg 1 W s_axi_awready $end
+$var reg 32 X s_axi_wdata[31:0] $end
+$var reg 4 Y s_axi_wstrb[3:0] $end
+$var reg 1 Z s_axi_wvalid $end
+$var reg 1 [ s_axi_wready $end
+$var reg 2 \ s_axi_bresp[1:0] $end
+$var reg 1 ] s_axi_bvalid $end
+$var reg 1 ^ s_axi_bready $end
+$var reg 4 _ s_axi_araddr[3:0] $end
+$var reg 3 ` s_axi_arprot[2:0] $end
+$var reg 1 a s_axi_arvalid $end
+$var reg 1 b s_axi_arready $end
+$var reg 32 c s_axi_rdata[31:0] $end
+$var reg 2 d s_axi_rresp[1:0] $end
+$var reg 1 e s_axi_rvalid $end
+$var reg 1 f s_axi_rready $end
+$var reg 4 g axi_awaddr[3:0] $end
+$var reg 1 h axi_awready $end
+$var reg 1 i axi_wready $end
+$var reg 2 j axi_bresp[1:0] $end
+$var reg 1 k axi_bvalid $end
+$var reg 4 l axi_araddr[3:0] $end
+$var reg 1 m axi_arready $end
+$var reg 2 n axi_rresp[1:0] $end
+$var reg 1 o axi_rvalid $end
+$var reg 3 p mode_reg[2:0] $end
+$var reg 4 q val_reg[3:0] $end
+$var reg 32 r slv_reg0[31:0] $end
+$var reg 32 s slv_reg1[31:0] $end
+$var reg 32 t slv_reg2[31:0] $end
+$var reg 32 u slv_reg3[31:0] $end
+$var reg 2 v mem_logic[1:0] $end
+$var reg 2 w state_read[1:0] $end
+$var reg 2 x state_write[1:0] $end
+$upscope $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+0!
+0"
+bUUU #
+bUUUU $
+b0000 %
+b000 &
+0'
+U(
+b00000000000000000000000000000000 )
+b0000 *
+0+
+U,
+bUU -
+U.
+0/
+b0000 0
+b000 1
+02
+U3
+b00000000000000000000000000000000 4
+bUU 5
+U6
+07
+08
+bUUU 9
+bUUUU :
+0;
+0<
+b0000 =
+b000 >
+0?
+U@
+b00000000000000000000000000000000 A
+b0000 B
+0C
+UD
+bUU E
+UF
+0G
+b0000 H
+b000 I
+0J
+UK
+b00000000000000000000000000000000 L
+bUU M
+UN
+0O
+bUUU P
+bUUUU Q
+0R
+0S
+b0000 T
+b000 U
+0V
+UW
+b00000000000000000000000000000000 X
+b0000 Y
+0Z
+U[
+bUU \
+U]
+0^
+b0000 _
+b000 `
+0a
+Ub
+b00000000000000000000000000000000 c
+bUU d
+Ue
+0f
+bUUUU g
+Uh
+Ui
+bUU j
+Uk
+bUUUU l
+Um
+bUU n
+Uo
+bUUU p
+bUUUU q
+bUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU r
+bUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU s
+bUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU t
+bUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU u
+bUU v
+bUU w
+bUU x
+#5000000
+1!
+b000 #
+b0000 $
+0(
+0,
+b00 -
+0.
+03
+b00 5
+06
+b000 9
+b0000 :
+1;
+0@
+0D
+b00 E
+0F
+0K
+b00 M
+0N
+b000 P
+b0000 Q
+1R
+0W
+0[
+b00 \
+0]
+0b
+b00 d
+0e
+0h
+0i
+b00 j
+0k
+0m
+b00 n
+0o
+b000 p
+b0000 q
+b00000000000000000000000000000000 r
+b00000000000000000000000000000000 s
+b00000000000000000000000000000000 t
+b00000000000000000000000000000000 u
+b00 w
+b00 x
+#10000000
+0!
+0;
+0R
+#15000000
+1!
+1;
+1R
+#20000000
+0!
+0;
+0R
+#25000000
+1!
+1;
+1R
+#30000000
+0!
+1"
+0;
+1<
+0R
+1S
+#35000000
+1!
+1(
+1,
+13
+1;
+1@
+1D
+1K
+1R
+1W
+1[
+1b
+1h
+1i
+1m
+b10 w
+b10 x
+#40000000
+0!
+0;
+0R
+#45000000
+1!
+1;
+1R
+#50000000
+0!
+1'
+b00000000000000000000000000000010 )
+b1111 *
+1+
+1/
+0;
+1?
+b00000000000000000000000000000010 A
+b1111 B
+1C
+1G
+0R
+1V
+b00000000000000000000000000000010 X
+b1111 Y
+1Z
+1^
+b00 v
+#55000000
+1!
+b010 #
+0'
+0+
+1.
+b010 9
+1;
+0?
+0C
+1F
+b010 P
+1R
+0V
+0Z
+1]
+b0000 g
+1k
+b010 p
+b00000000000000000000000000000010 r
+#60000000
+0!
+0;
+0R
+#65000000
+1!
+0.
+1;
+0F
+1R
+0]
+0k
+#70000000
+0!
+0/
+0;
+0G
+0R
+0^
+#75000000
+1!
+1;
+1R
+#80000000
+0!
+12
+17
+0;
+1J
+1O
+0R
+1a
+1f
+#85000000
+1!
+02
+03
+b00000000000000000000000000000010 4
+16
+1;
+0J
+0K
+b00000000000000000000000000000010 L
+1N
+1R
+0a
+0b
+b00000000000000000000000000000010 c
+1e
+b0000 l
+0m
+1o
+b11 w
+#90000000
+0!
+0;
+0R
+#95000000
+1!
+13
+06
+1;
+1K
+0N
+1R
+1b
+0e
+1m
+0o
+b10 w
+#100000000
+0!
+07
+0;
+0O
+0R
+0f
+#105000000
+1!
+1;
+1R
+#110000000
+0!
+b0100 %
+1'
+b00000000000000000000000000001101 )
+1+
+1/
+0;
+b0100 =
+1?
+b00000000000000000000000000001101 A
+1C
+1G
+0R
+b0100 T
+1V
+b00000000000000000000000000001101 X
+1Z
+1^
+b01 v
+#115000000
+1!
+b1101 $
+0'
+0+
+1.
+b1101 :
+1;
+0?
+0C
+1F
+b1101 Q
+1R
+0V
+0Z
+1]
+b0100 g
+1k
+b1101 q
+b00000000000000000000000000001101 s
+#120000000
+0!
+0;
+0R
+#125000000
+1!
+0.
+1;
+0F
+1R
+0]
+0k
+#130000000
+0!
+0/
+0;
+0G
+0R
+0^
+#135000000
+1!
+1;
+1R
+#140000000
+0!
+b0100 0
+12
+17
+0;
+b0100 H
+1J
+1O
+0R
+b0100 _
+1a
+1f
+#145000000
+1!
+02
+03
+b00000000000000000000000000001101 4
+16
+1;
+0J
+0K
+b00000000000000000000000000001101 L
+1N
+1R
+0a
+0b
+b00000000000000000000000000001101 c
+1e
+b0100 l
+0m
+1o
+b11 w
+#150000000
+0!
+0;
+0R
+#155000000
+1!
+13
+06
+1;
+1K
+0N
+1R
+1b
+0e
+1m
+0o
+b10 w
+#160000000
+0!
+07
+0;
+0O
+0R
+0f
+#165000000
+1!
+1;
+1R
+#170000000
+0!
+b0000 %
+1'
+b11111111111111110000000000000100 )
+b0001 *
+1+
+1/
+0;
+b0000 =
+1?
+b11111111111111110000000000000100 A
+b0001 B
+1C
+1G
+0R
+b0000 T
+1V
+b11111111111111110000000000000100 X
+b0001 Y
+1Z
+1^
+b00 v
+#175000000
+1!
+b100 #
+0'
+0+
+1.
+b100 9
+1;
+0?
+0C
+1F
+b100 P
+1R
+0V
+0Z
+1]
+b0000 g
+1k
+b100 p
+b00000000000000000000000000000100 r
+#180000000
+0!
+0;
+0R
+#185000000
+1!
+0.
+1;
+0F
+1R
+0]
+0k
+#190000000
+0!
+0/
+0;
+0G
+0R
+0^
+#195000000
+1!
+1;
+1R
+#200000000
+0!
+b0000 0
+12
+17
+0;
+b0000 H
+1J
+1O
+0R
+b0000 _
+1a
+1f
+#205000000
+1!
+02
+03
+b00000000000000000000000000000100 4
+16
+1;
+0J
+0K
+b00000000000000000000000000000100 L
+1N
+1R
+0a
+0b
+b00000000000000000000000000000100 c
+1e
+b0000 l
+0m
+1o
+b11 w
+#210000000
+0!
+0;
+0R
+#215000000
+1!
+13
+06
+1;
+1K
+0N
+1R
+1b
+0e
+1m
+0o
+b10 w
+#220000000
+0!
+07
+18
+0;
+0O
+0R
+0f
+#225000000
+1!
+1;
+1R

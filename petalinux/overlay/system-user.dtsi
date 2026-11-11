@@ -1,0 +1,13 @@
+/include/ "system-conf.dtsi"
+/ {
+    reserved-memory {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        ranges;
+
+        dma_buf: dma_buf@1c000000 {
+            reg = <0x1c000000 0x100000>;
+            no-map;
+        };
+    };
+};
