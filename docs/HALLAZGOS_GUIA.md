@@ -77,10 +77,10 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ---
 
-### 8. Toolchains y utilidades ausentes en este equipo
-- `arm-linux-gnueabihf-gcc`: **ausente** → binario Linux para la placa no compilable aquí.
-- `arm-none-eabi-gcc` (15.2.0): presente pero con **sysroot incompleto** (`include_next <stdint.h>` falla en `arm-none-eabi/15.2.0/include`). Falta newlib/`arm-none-eabi-newlib` (instalar con `sudo dnf install arm-none-eabi-newlib`). Verificación sintáctica hecha con `gcc -fsyntax-only -Ivitis/tests/stubs` (0 avisos).
-- `shellcheck`: **ausente** → verificación mínima de scripts con `bash -n` (los 6 scripts pasan); falta el análisis estático (instalar con `sudo dnf install ShellCheck`).
+### 8. Toolchains y utilidades ausentes en este equipo (estado real)
+- `arm-linux-gnueabihf-gcc`: **no empaquetado** en esta Fedora 45. `gcc-arm-linux-gnu` existe pero los repos **no contienen glibc para el target** (`dnf search glibc-arm` → sin resultados) → la compilación cruzada POSIX para ARM no es viable aquí.
+- `arm-none-eabi-gcc` (15.2.0): presente y **funcional** con newlib 4.5.0 extraída localmente desde el RPM oficial (`dnf download arm-none-eabi-newlib` + `rpm2cpio` en /tmp; sin sudo con contraseña en la sesión). Los programas baremetal y FreeRTOS compilan `-O2 -Wall -Wextra` con 0 avisos (`-isystem …/arm-none-eabi/include` + stubs). Instalación permanente: `sudo dnf install arm-none-eabi-newlib`.
+- `shellcheck`: **ejecutado v0.11.0** extraído localmente del RPM oficial; **0 hallazgos** en los 6 scripts de `petalinux/scripts/`. Instalación permanente: `sudo dnf install ShellCheck`.
 - `yosys` con plugin `ghdl` (`ghdl.so`): **ausente**; no existe paquete en los repos Fedora usados (`dnf search ghdl` / `dnf search yosys`) → chequeo opcional de sintetizabilidad **no realizado** (etiquetado como omitido en `docs/ESTADO.md`).
 
 ---
