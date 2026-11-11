@@ -1,0 +1,227 @@
+{
+  "design_name": "hardware",
+  "target_part": "xc7z020clg400-1",
+  "board_part": "www.digilentinc.com:pynq-z1:part0:1.0",
+  "ip_repo_paths": [
+    "./vivado/ip_repo"
+  ],
+  "clock": {
+    "source": "processing_system7_0/FCLK_CLK0",
+    "frequency_mhz": 100
+  },
+  "reset": {
+    "source_raw": "processing_system7_0/FCLK_RESET0_N",
+    "controller": "rst_ps7_0_100M",
+    "peripheral_aresetn": "rst_ps7_0_100M/peripheral_aresetn",
+    "interconnect_aresetn": "rst_ps7_0_100M/interconnect_aresetn"
+  },
+  "blocks": {
+    "processing_system7_0": {
+      "vlnv": "xilinx.com:ip:processing_system7:5.5",
+      "parameters": {
+        "PCW_USE_M_AXI_GP0": "1",
+        "PCW_USE_S_AXI_GP0": "1",
+        "PCW_FPGA0_PERIPHERAL_FREQMHZ": "100"
+      }
+    },
+    "rst_ps7_0_100M": {
+      "vlnv": "xilinx.com:ip:proc_sys_reset:5.0",
+      "parameters": {}
+    },
+    "ps7_0_axi_periph": {
+      "vlnv": "xilinx.com:ip:axi_interconnect:2.1",
+      "parameters": {
+        "NUM_SI": "1",
+        "NUM_MI": "3"
+      }
+    },
+    "axi_mem_intercon": {
+      "vlnv": "xilinx.com:ip:axi_interconnect:2.1",
+      "parameters": {
+        "NUM_SI": "2",
+        "NUM_MI": "1"
+      }
+    },
+    "RegisterControl_leds_0": {
+      "vlnv": "xilinx.com:user:RegisterControl_leds:1.0",
+      "parameters": {}
+    },
+    "axi_dma_reception": {
+      "vlnv": "xilinx.com:ip:axi_dma:7.1",
+      "parameters": {
+        "c_include_sg": "0",
+        "c_include_s2mm": "0",
+        "c_include_mm2s": "1",
+        "c_sg_length_width": "8"
+      }
+    },
+    "axi_dma_transmission": {
+      "vlnv": "xilinx.com:ip:axi_dma:7.1",
+      "parameters": {
+        "c_include_sg": "0",
+        "c_include_mm2s": "0",
+        "c_include_s2mm": "1",
+        "c_sg_length_width": "8"
+      }
+    },
+    "fifo_generator_0": {
+      "vlnv": "xilinx.com:ip:fifo_generator:13.2",
+      "parameters": {
+        "INTERFACE_TYPE": "AXI_STREAM",
+        "Clock_Type_AXI": "Common_Clock",
+        "TDATA_NUM_BYTES": "4",
+        "Has_TLAST": "true",
+        "Has_TKEEP": "true",
+        "TUSER_WIDTH": "0",
+        "Input_Depth_axis": "16"
+      }
+    },
+    "fifo_generator_1": {
+      "vlnv": "xilinx.com:ip:fifo_generator:13.2",
+      "parameters": {
+        "INTERFACE_TYPE": "AXI_STREAM",
+        "Clock_Type_AXI": "Common_Clock",
+        "TDATA_NUM_BYTES": "4",
+        "Has_TLAST": "true",
+        "Has_TKEEP": "true",
+        "TUSER_WIDTH": "0",
+        "Input_Depth_axis": "16"
+      }
+    },
+    "axis_broadcaster_0": {
+      "vlnv": "xilinx.com:ip:axis_broadcaster:1.1",
+      "parameters": {
+        "NUM_MI": "2"
+      }
+    },
+    "stream_transform_0": {
+      "module_ref": "stream_transform",
+      "parameters": {}
+    },
+    "fsm_controller_0": {
+      "module_ref": "fsm_controller",
+      "parameters": {}
+    },
+    "tick_generator_0": {
+      "module_ref": "tick_generator",
+      "parameters": {
+        "CLK_FREQ_HZ": "100000000",
+        "HALF_PERIOD_MS": "125"
+      }
+    }
+  },
+  "interface_connections": [
+    {
+      "from": "processing_system7_0/M_AXI_GP0",
+      "to": "ps7_0_axi_periph/S00_AXI"
+    },
+    {
+      "from": "ps7_0_axi_periph/M00_AXI",
+      "to": "RegisterControl_leds_0/S00_AXI"
+    },
+    {
+      "from": "ps7_0_axi_periph/M01_AXI",
+      "to": "axi_dma_reception/S_AXI_LITE"
+    },
+    {
+      "from": "ps7_0_axi_periph/M02_AXI",
+      "to": "axi_dma_transmission/S_AXI_LITE"
+    },
+    {
+      "from": "axi_dma_reception/M_AXI_MM2S",
+      "to": "axi_mem_intercon/S00_AXI"
+    },
+    {
+      "from": "axi_dma_transmission/M_AXI_S2MM",
+      "to": "axi_mem_intercon/S01_AXI"
+    },
+    {
+      "from": "axi_mem_intercon/M00_AXI",
+      "to": "processing_system7_0/S_AXI_GP0"
+    },
+    {
+      "from": "axi_dma_reception/M_AXIS_MM2S",
+      "to": "fifo_generator_0/S_AXIS"
+    },
+    {
+      "from": "fifo_generator_0/M_AXIS",
+      "to": "axis_broadcaster_0/S_AXIS"
+    },
+    {
+      "from": "axis_broadcaster_0/M00_AXIS",
+      "to": "stream_transform_0/s_axis"
+    },
+    {
+      "from": "axis_broadcaster_0/M01_AXIS",
+      "to": "fifo_generator_1/S_AXIS"
+    },
+    {
+      "from": "stream_transform_0/m_axis",
+      "to": "axi_dma_transmission/S_AXIS_S2MM"
+    },
+    {
+      "from": "fifo_generator_1/M_AXIS",
+      "to": "fsm_controller_0/s_axis"
+    }
+  ],
+  "net_connections": [
+    {
+      "from": "RegisterControl_leds_0/mode",
+      "to": ["fsm_controller_0/mode"]
+    },
+    {
+      "from": "RegisterControl_leds_0/val",
+      "to": ["fsm_controller_0/val"]
+    },
+    {
+      "from": "tick_generator_0/tick",
+      "to": ["fsm_controller_0/tick", "tick"]
+    },
+    {
+      "from": "fsm_controller_0/leds",
+      "to": ["led"]
+    }
+  ],
+  "external_ports": {
+    "led": {
+      "direction": "O",
+      "left": 3,
+      "right": 0
+    },
+    "tick": {
+      "direction": "O"
+    }
+  },
+  "address_map": [
+    {
+      "master": "processing_system7_0/Data",
+      "segment": "RegisterControl_leds_0/S00_AXI/reg0",
+      "base_addr": "0x43C00000",
+      "range": "64K"
+    },
+    {
+      "master": "processing_system7_0/Data",
+      "segment": "axi_dma_reception/S_AXI_LITE/Reg",
+      "base_addr": "0x40400000",
+      "range": "64K"
+    },
+    {
+      "master": "processing_system7_0/Data",
+      "segment": "axi_dma_transmission/S_AXI_LITE/Reg",
+      "base_addr": "0x40410000",
+      "range": "64K"
+    },
+    {
+      "master": "axi_dma_reception/Data_MM2S",
+      "segment": "processing_system7_0/S_AXI_GP0/GP0_DDR_LOWOCM",
+      "base_addr": "0x00000000",
+      "range": "512M"
+    },
+    {
+      "master": "axi_dma_transmission/Data_S2MM",
+      "segment": "processing_system7_0/S_AXI_GP0/GP0_DDR_LOWOCM",
+      "base_addr": "0x00000000",
+      "range": "512M"
+    }
+  ]
+}
