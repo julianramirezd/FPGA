@@ -31,29 +31,31 @@
 
 | Entregable | Nivel | Detalle |
 |---|---|---|
-| `vitis/scripts/create_platform.tcl` (xsct: standalone + freertos10_xilinx, tick 1000 Hz, heap ≥ 64 KB) | SOLO GENERADO | No ejecutado (sin xsct). |
-| `vitis/baremetal/main_baremetal.c` | EJECUTADO (host y arm-none-eabi) / .elf SOLO GENERADO | `gcc -fsyntax-only -Ivitis/tests/stubs` → 0 avisos. Con `arm-none-eabi-gcc` 15.2.0 + newlib 4.5.0 local → objeto `-O2 -Wall -Wextra` **sin avisos**. Binario ejecutable en placa requiere Vitis + placa (no se enlazó: los stubs no son el BSP real). |
-| `vitis/freertos/main_freertos.c` | EJECUTADO (host y arm-none-eabi) / .elf SOLO GENERADO | Ídem. uart_rx prio 3, cli prio 2, heartbeat prio 1 (`main_freertos.c:524-526`). |
-| `vitis/tests/stubs/*.h` (xil_io, xil_cache, xparameters, xuartps*, FreeRTOS, task, queue, xil_printf, sleep, xil_types) | EJECUTADO | Stubs **propios** (no de Xilinx); solo para `-fsyntax-only`. |
-| `vitis/tests/test_algo.c` (+ ejecutable `test_algo`) | EJECUTADO | x+5/x−2, 0→4294967294, 1→6, 2→0, 3→8, overflow wrap; 16/16; inyección de 3 errores detectada. |
-| Cross-compilación `arm-none-eabi-gcc` | NO EJECUTADO | Compilador presente (15.2.0) pero sysroot/newlib incompleto (`include_next <stdint.h>` falla en `arm-none-eabi`). `gcc` host usado como verificación sintáctica. |
+| `vitis/scripts/create_platform.tcl` (xsct: standalone + freertos10_xilinx, tick 1000 Hz, heap ≥ 64 KB) | **EJECUTADO** | Corrido en VM con `xvfb-run -a xsct`; plataforma `hardware_platform` generada en `~/VitisPlatform/vitis/workspace/`; `configTICK_RATE_HZ=1000`, heap ≥ 64 KB (`FreeRTOSConfig.h`). Corrección de bug Tcl (corchetes en `puts`) aplicada y commiteada. |
+| Platform + `zynq_fsbl.elf` | **EJECUTADO** | Generados con éxito (FSBL compilado); dir `export/hardware_platform/sw/hardware_platform/boot/fsbl.elf`. |
+| `vitis/baremetal/main_baremetal.c` | **EJECUTADO (Vitis real)** / ejecución: REQUIERE PLACA | Compilado con `xsct` en VM → `main_baremetal.elf` (247652 bytes) contra la plataforma creada desde el `.xsa` generado por Vivado. En host y con `arm-none-eabi-gcc`+newlib pasó `-O2 -Wall -Wextra` sin avisos (EJECUTADO). |
+| `vitis/freertos/main_freertos.c` | **EJECUTADO (Vitis real)** / ejecución: REQUIERE PLACA | Compilado con `xsct` → `main_freertos.elf` (500956 bytes); `uart_rx` prio 3, `cli` prio 2, `heartbeat` prio 1. |
+| `vitis/tests/stubs/*.h` | EJECUTADO | Stubs **propios** solo para verificación sintáctica host. |
+| `vitis/tests/test_algo.c` | EJECUTADO | x+5/x−2, 0→4294967294, 1→6, 2→0, 3→8, wrap overflow; 16/16; 3 errores detectados. |
+| Cross-compilación `arm-linux-gnueabihf-gcc` | NO EJECUTADO | No empaquetado en Fedora 45 (sin glibc del target). Verificación en host con `-O2 -Wall -Wextra` (0 avisos). |
 | Prueba DMA 16/16 en hardware | REQUIERE HARDWARE | No ejecutada (sin placa). |
 
 ## Sesión 3 — Linux embebido
 
 | Entregable | Nivel | Detalle |
 |---|---|---|
-| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | SOLO GENERADO (sintaxis bash: **EJECUTADO** con `bash -n`; **ShellCheck 0.11.0: 0 hallazgos**) | No ejecutados (sin PetaLinux 2022.2). |
-| `petalinux/scripts/sd_prepare.sh` | SOLO GENERADO (`bash -n` y **ShellCheck: 0 hallazgos**); **NUNCA EJECUTADO** | Sigue la guía; particiona/formatea SD. Regla: scripts de SD solo se generan; requieren autorización explícita del estudiante y dispositivo SD seguro. |
-| `petalinux/scripts/bit2bin.py` | EJECUTADO | Pruebas con `.bit` sintético (cabecera a/b/c/d/e, sync AA 99 55 66 → salida empieza 66 55 99 aa, sin texto legible) y negativos (assert en clave `b` corrupta y `e` ausente). Repetir con `.bit` real si se obtiene. |
+| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | **EJECUTADO** (VM, 2026-11-11) | Proyecto `pynq_z1` creado desde el BSP oficial (`petalinux-create -t project -s .../pynq_z1.bsp -n pynq_z1` OK); `petalinux-build` OK (6528 tareas, 0 errores; `images/linux/` completo: `image.ub`, `u-boot.bin`, `zynq_fsbl.elf`, `rootfs.tar.gz`, `system.dtb`, `pl.dtbo`); `petalinux-package --boot --fsbl zynq_fsbl.elf --fpga system.bit --u-boot --force` OK → **`BOOT.BIN` generado** (`PACKAGE_EXIT:0`). `petalinux/scripts/*.sh` siguen como entregables del repo (solo se usan como referencia); ejecución real conservada en VM. |
+| PetaLinux project en VM | **EJECUTADO** | Fuente `~/settings.sh` → `petalinux-util` OK; warnings de entorno (2, benign); 6528 tareas complete. |
+| `petalinux/scripts/sd_prepare.sh` | SOLO GENERADO; **NUNCA EJECUTADO** | Regla de seguridad. |
+| `petalinux/scripts/bit2bin.py` | EJECUTADO | Pruebas con `.bit` sintético (cabecera a/b/c/d/e, sync AA 99 55 66 → salida empieza 66 55 99 aa, sin texto legible) y negativos. Repetir con `.bit` real si se obtiene. |
 | `petalinux/tests/test_bit2bin.py` | EJECUTADO | Suite completa PASS. |
-| `petalinux/overlay/mi_diseno.dts` → `mi_diseno.dtbo` | EJECUTADO (`dtc -@`) | target-path `/fpga-full` + firmware-name según guía. El `.dtbo` es regenerable. |
-| `petalinux/overlay/test_reserved_memory.dts` → `.dtb` | EJECUTADO (`dtc -@`) | Nodo `reserved-memory` con `no-map` en `0x1C000000` (1 MB). Entregado `system-user.dtsi` para PetaLinux. |
-| `petalinux/scripts/load_overlay.sh`, `unload_overlay.sh` | Sintaxis **EJECUTADA** (`bash -n`); **ShellCheck: 0 hallazgos**; ejecución: REQUIERE HARDWARE | Verifican `fpga0/state`, `dmesg`, configfs `overlays/full`. Instalación permanente de ShellCheck: `sudo dnf install ShellCheck`. |
-| `petalinux/app/fpga_ctl.h`, `fpga_ctl.c` | EJECUTADO (host y `-DSIMULATED_HARDWARE`) / dispositivo: REQUIERE HARDWARE | `gcc -O2 -Wall -Wextra` → 0 errores y **0 avisos**; capa `#ifdef SIMULATED_HARDWARE` permite sustituir `/dev/mem` por memoria simulada; mmap + `O_SYNC`, bases 0x43C00000/0x40400000/0x40410000, buffers 0x1C000000/0x1C001000; menú 1-4 + prueba 16/16. `pl_load` copia el `.bin` a `/lib/firmware` y escribe `fpga_manager`. |
-| `petalinux/app/main.c` | EJECUTADO (host) | Ídem; opciones 0-4 y 9 (`dma_test` 16 enteros). Huecos corregidos (`FSM_RIGHT`/`fsm_set_mode`). |
-| `petalinux/tests/test_transform.c` | EJECUTADO | Reutiliza `transform_expected()` real (compilando `fpga_ctl.c` con `-DSIMULATED_HARDWARE`): casos de borde, conteo 16/16, entrada 0 → 4294967294. 0 fallos. |
-| Cross-compilación `arm-linux-gnueabihf-gcc` | NO EJECUTADO | No existe `arm-linux-gnueabihf-gcc` en los repos de esta Fedora 45; `gcc-arm-linux-gnu` existe pero **no hay glibc para el target** en los repos (`glibc-arm-linux-gnu` no empaquetado; verificado con `dnf search`) → imposible compilar la app POSIX para ARM aquí. Verificación en host con `-O2 -Wall -Wextra` ya realizada (0 avisos). |
+| `petalinux/overlay/mi_diseno.dts` → `mi_diseno.dtbo` | EJECUTADO (`dtc -@`) | target-path `/fpga-full` + firmware-name. El `.dtbo` es regenerable. |
+| `petalinux/overlay/test_reserved_memory.dts` → `.dtb` | EJECUTADO (`dtc -@`) | Nodo `reserved-memory` con `no-map`. Entregado `system-user.dtsi`. |
+| `petalinux/scripts/load_overlay.sh`, `unload_overlay.sh` | Sintaxis **EJECUTADA** (`bash -n`); **ShellCheck: 0 hallazgos**; ejecución: REQUIERE HARDWARE | Verifican `fpga0/state`, `dmesg`, configfs `overlays/full`. |
+| `petalinux/app/fpga_ctl.h`, `fpga_ctl.c` | EJECUTADO (host y `-DSIMULATED_HARDWARE`) / dispositivo: REQUIERE HARDWARE | `-O2 -Wall -Wextra` 0 avisos; capa `SIMULATED_HARDWARE`; mmap+`O_SYNC`; bases 0x43C00000/0x40400000/0x40410000; buffers 0x1C000000/0x1C001000; menú 1-4 + prueba 16/16; `pl_load` copia `.bin` a `/lib/firmware` y escribe `fpga_manager`. |
+| `petalinux/app/main.c` | EJECUTADO (host) | Ídem; opciones 0-4 y 9. Huecos corregidos. |
+| `petalinux/tests/test_transform.c` | EJECUTADO | Casos de borde, conteo 16/16, entrada 0 → 4294967294; 0 fallos. |
+| Cross-compilación `arm-linux-gnueabihf-gcc` | NO EJECUTADO | No empaquetado en Fedora 45. En VM PetaLinux tools trae `arm-linux-gnueabihf-gcc` en `/home/julian/components/yocto/buildtools/...` pero no se cruzó aún. |
 | Prueba DMA bajo Linux 16/16 | REQUIERE HARDWARE | No ejecutada. |
 
 ## Documentación
@@ -66,18 +68,25 @@
 | `docs/ERRORES_INTENCIONALES.md` | EJECUTADO | Registro exhaustivo (incl. líneas 150/156/159/168 de `fpga_ctl.c`). |
 | `docs/HALLAZGOS_GUIA.md` | EJECUTADO | Inconsistencias y observaciones de entorno/guía actualizadas. |
 
-## No disponible / no ejecutado en este equipo
+## Estado en la VM (Ubuntu 22.04.5, `~/VMs/pynq-z1-2022.2/`)
 
-- Vivado, Vitis, xsct, PetaLinux 2022.2 → todo lo que los usa queda **SOLO GENERADO** / **REQUIERE HARDWARE**.
-- `arm-linux-gnueabihf-gcc`: no empaquetado (y `gcc-arm-linux-gnu` existe pero sin glibc para el target en los repos).
-- `arm-none-eabi-gcc` **funcional** con newlib 4.5.0 (cabeceras y compilación `-O2` de ambos programas, 0 avisos): los RPM se descargaron e instalaron **localmente en /tmp/opencode** (no hay sudo con contraseña en esta sesión). Para el equipo: `sudo dnf install arm-none-eabi-newlib`.
-- `shellcheck`: **ejecutado** en esta sesión (v0.11.0, instalación local desde RPM de Fedora en /tmp/opencode; **0 hallazgos** en los 6 scripts). Instalación permanente: `sudo dnf install ShellCheck`.
-- `yosys` ghdl plugin (ausente; sin paquete Fedora).
-- Acceso web confiable para verificación de pines (HTTP 402 / URL 404).
-- Placa PYNQ-Z1, UART, SD, LEDs.
+Herramientas y artefactos AMD operativos:
+
+- **Vivado 2022.2** ✅ (`vivado -version` OK; IP gen, BD, síntesis, bitstream, XSA) — parte de la instalación Unified de Xilinx.
+- **Vitis 2022.2** ✅ (`vitis -version` OK; creación de plataforma con `xvfb-run -a`).
+- **xsct** ✅ (Tcl shell operativa).
+- **PetaLinux 2022.2** ✅ SDK + proyecto `pynq_z1` + `petalinux-build` completo (6528 tareas) + `BOOT.BIN` generado.
+- **Instalador AMD descargado e instalado** en `/home/julian/` (ruta no estándar, vía `~/.Xilinx` + `~/settings.sh`).
+
+## No disponible / no ejecutado (lo único que falta)
+
+- **Placa PYNQ-Z1**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
+- **Cruce `arm-linux-gnueabihf-gcc`** a medida en Fedora (aunque PetaLinux tools sí trae su propio).
+- **Verificación de pines `pynq_c.xdc`** contra XDC maestro oficial (búsqueda web 402/404 al día de hoy).
+- **Boot real en placa con la imagen empaquetada** (`BOOT.BIN` generado pero no probado).
 
 > **Binarios no versionados** (decisión del estudiante, confirmada): `petalinux/overlay/*.dtbo`, `petalinux/overlay/*.dtb` y `vitis/tests/test_algo` permanecen en este equipo pero **no se versionan** (cubiertos por `.gitignore` salvo excepciones explícitas; el repositorio queda limpio de artefactos binarios, todos regenerables con los comandos indicados en `docs/CHECKLIST_ESTUDIANTE.md`).
 
 ## Criterios de aceptación (instrucfciones.md)
 
-- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (72/72) ✅ · C compilado en host sin warnings ✅ · `bit2bin.py` supera pruebas ✅ · `dtc -@` compila los overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅.
+- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (153/153) ✅ · BD completa sintetizada y bitstream generado por Vivado 2022.2 (6 warnings, 0 errors) ✅ · `xsct` plataforma standalone+freertos (tick 1000 Hz, heap 64 KB) ✅ · `baremetal`/`freertos` ELFs compilados contra esa plataforma ✅ · PetaLinux SDK + build + `BOOT.BIN` completo ✅ · C compilado en host sin warnings ✅ · `bit2bin.py` pruebas ✅ · `dtc -@` overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅. **Placa no probada: REQUIERE HARDWARE.**
