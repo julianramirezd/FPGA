@@ -1,0 +1,14 @@
+[Unit]
+Description=VM PYNQ-Z2 (Vivado/Vitis/PetaLinux)
+
+[Service]
+Type=forking
+PIDFile=%t/pynq-vm/qemu.pid
+ExecStart=%h/Universidad/FPGA/Proyecto/vm/launch_vm.sh
+ExecStop=%h/Universidad/FPGA/Proyecto/vm/stop_vm.sh
+TimeoutStartSec=30
+TimeoutStopSec=90
+Restart=no
+
+[Install]
+WantedBy=default.target

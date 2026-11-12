@@ -70,6 +70,9 @@
 
 ## Estado en la VM (Ubuntu 22.04.5, `~/VMs/pynq-z2-2022.2/`)
 
+> Acceso diario desde Fedora (RDP/SSH/VNC, scripts y flujo de trabajo):
+> [`docs/ACCESO_VM.md`](ACCESO_VM.md).
+
 Herramientas y artefactos AMD operativos:
 
 - **Vivado 2022.2** ✅ (`vivado -version` OK; IP gen, BD, síntesis, bitstream, XSA) — parte de la instalación Unified de Xilinx.

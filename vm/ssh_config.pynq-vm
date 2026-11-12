@@ -1,0 +1,12 @@
+# Fragmento para ~/.ssh/config (lo instala vm/install-host.sh automáticamente).
+# Permite: ssh pynq-vm   y   VS Code Remote-SSH -> pynq-vm
+Host pynq-vm
+  HostName 127.0.0.1
+  Port 2222
+  User julian
+  IdentityFile ~/.ssh/id_ed25519
+  IdentitiesOnly yes
+  ServerAliveInterval 30
+  ServerAliveCountMax 3
+  Compression no
+  ForwardX11 no

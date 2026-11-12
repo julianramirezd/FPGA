@@ -53,6 +53,12 @@ qemu-system-x86_64 -enable-kvm -name pynq-z1-2022-2 -machine q35 -cpu host \
 # o por SSH: ssh -p 2222 <usuario>@localhost
 ```
 
+> **Acceso diario (recomendado desde 2026-11-12):** no lances QEMU a mano.
+> Usa `vm/launch_vm.sh` (SSH 2222 + RDP 3389 + VNC local 5901) y
+> `vm/connect.sh` para abrir el escritorio XFCE por RDP. La instalación única de
+> xrdp está en `vm/setup-guest-from-host.sh`. Guía completa:
+> [`docs/ACCESO_VM.md`](ACCESO_VM.md).
+
 ## 4. Dentro de la VM: entorno y dependencias de PetaLinux
 
 ```bash
@@ -129,7 +135,7 @@ validate_bd_design; save_bd_design
 
 ## 8. Arranque por la mañana (orden de trabajo en la VM)
 
-1. Lanza la VM (§3).
+1. `cd ~/Universidad/FPGA/Proyecto && ./vm/connect.sh` (arranca la VM si hace falta y abre RDP; ver `docs/ACCESO_VM.md`).
 2. `source /opt/Xilinx/Vivado/2022.2/settings64.sh` → abre el proyecto (el nuestro, `vivado/`, o el del curso `lab_fsm/` si quieres compararlo).
 3. Sigue `docs/CHECKLIST_ESTUDIANTE.md` **Fase 1 → Fase 6**. Recuerda: el hardware (PYNQ-Z2/SD/cable) **aún no está disponible**: las Fases 5-6 (PetaLinux + placa) quedan pendientes; pero puedes generar `hardware_wrapper.xsa` (Fase 3), compilar las apps standalone/FreeRTOS (Fase 4) y la imagen de Linux (Fase 5) sin placa.
 4. Cuando llegue la placa: udev/permisos JTAG+UART (`ftdi_sio`) → `sudo usermod -aG dialout $USER` (dentro de la VM si pasamos USB, o en Fedora) y pasar el USB al guest con:
@@ -155,6 +161,7 @@ validate_bd_design; save_bd_design
 - [x] Script de lanzamiento: `~/VMs/pynq-z1-2022.2/launch_vm.sh` (sin `-cdrom`)
 - [x] Dependencias instaladas (§4): Ubuntu 22.04.5 actualizado + toolchain (`gcc g++ make cmake autoconf bison flex python3-pexpect ...`) — **EJECUTADO** 2026-11-11
 - [x] SSH por clave desde Fedora (`ssh -p 2222 julian@localhost`, key ed25519 `id_ed25519`, sin password)
+- [ ] Escritorio remoto RDP (XFCE + xrdp) desde Fedora — **PREPARADO** (2026-11-12): scripts en `vm/` y guía `docs/ACCESO_VM.md`; falta apagar la VM actual, relanzarla con `vm/launch_vm.sh` y ejecutar `vm/setup-guest-from-host.sh`.
 - [x] Disco LVM extendido: `/` = 195 GB (−6% uso) — **EJECUTADO**
 - [x] Instaladores copiados a la VM (scp) y verificados: `Xilinx_Unified_2022.2_1014_8888_Lin64.bin` (272 MB) y `petalinux-v2022.2-10141622-installer.run` (2.6 GB, MD5 `8ee3e168ed891b467d248789cea8e484` ✅)
 - [x] `wi_authentication_key` generada (AuthTokenGen, vía consola interactiva del usuario)
