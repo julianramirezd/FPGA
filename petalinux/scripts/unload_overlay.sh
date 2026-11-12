@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Script de descarga de Device Tree Overlay en PYNQ-Z1 Linux
+# Script de descarga de Device Tree Overlay en PYNQ-Z2 Linux
 # Nivel de verificación: SOLO GENERADO / REQUIERE HARDWARE
 # ==============================================================================
 set -euo pipefail

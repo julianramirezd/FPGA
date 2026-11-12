@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Script de preparación y particionamiento de tarjeta microSD para PYNQ-Z1
+# Script de preparación y particionamiento de tarjeta microSD para PYNQ-Z2
 # Nivel de verificación: SOLO GENERADO (NO EJECUTADO POR SEGURIDAD DE BLOQUE)
 # ADVERTENCIA: Este script formatea particiones. Verifique cuidadosamente el dispositivo (/dev/sdX).
 # ==============================================================================
@@ -23,7 +23,7 @@ if [[ "$DEVICE" =~ ^/dev/(sda|nvme0n1)$ ]]; then
 fi
 
 echo "======================================================================="
-echo "PREPARACIÓN DE TARJETA MICROSD PARA PYNQ-Z1"
+echo "PREPARACIÓN DE TARJETA MICROSD PARA PYNQ-Z2"
 echo "Dispositivo de destino: $DEVICE"
 echo "Directorio de imágenes: $IMAGES_DIR"
 echo "======================================================================="
@@ -73,4 +73,4 @@ umount "$MOUNT_BOOT"
 umount "$MOUNT_ROOT"
 rmdir "$MOUNT_BOOT" "$MOUNT_ROOT"
 
-echo "==> Tarjeta microSD preparada y lista para arrancar la PYNQ-Z1."
+echo "==> Tarjeta microSD preparada y lista para arrancar la PYNQ-Z2."
