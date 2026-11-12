@@ -75,18 +75,23 @@ Herramientas y artefactos AMD operativos:
 - **Vivado 2022.2** ✅ (`vivado -version` OK; IP gen, BD, síntesis, bitstream, XSA) — parte de la instalación Unified de Xilinx.
 - **Vitis 2022.2** ✅ (`vitis -version` OK; creación de plataforma con `xvfb-run -a`).
 - **xsct** ✅ (Tcl shell operativa).
-- **PetaLinux 2022.2** ✅ SDK instalado; proyecto `pynq_z2` por crear desde `pynq_z1.bsp` (misma configuración PS7, portable a PYNQ-Z2); `petalinux-build` y `BOOT.BIN` pendientes de re-ejecutar para `pynq_z2`.
+- **PetaLinux 2022.2** ✅ SDK instalado; proyecto `pynq_z2` creado desde `pynq_z1.bsp` en `/home/julian/ProjectVM/pynq_z2`; `petalinux-build` OK (6528 tareas, todas success; `images/linux/` completo: `image.ub`, `u-boot.bin`, `zynq_fsbl.elf`, `system.bit`, `system.dtb`, `pl.dtbo`, `rootfs.tar.gz`); `petalinux-package --boot` OK → **`BOOT.BIN` generado** (`Bootimage generated successfully`).
+- **Cross-compiler ARM** ✅ `/home/julian/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc` (GCC 11.2.0).
+- **App Linux cross-compilada** ✅ `fsm_demo_arm` (ELF 32-bit ARM, `-O2 -Wall -Wextra -DSIMULATED_HARDWARE`, 0 warnings) — listo para copiar a la placa y ejecutar con `./fsm_demo_arm`.
 - **Instalador AMD descargado e instalado** en `/home/julian/` (ruta no estándar, vía `~/.Xilinx` + `~/settings.sh`).
 
 ## No disponible / no ejecutado (lo único que falta)
 
 - **Placa PYNQ-Z2**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
-- **Cruce `arm-linux-gnueabihf-gcc`** a medida en Fedora (aunque PetaLinux tools sí trae su propio; pendiente cruzado en VM).
 - **Verificación de pin `sysclk` H16** contra board preset del PS7 en Vivado (no figura en el XDC base oficial de la Z2; ver hallazgo #13).
-- **Boot real en placa con la imagen empaquetada** (`BOOT.BIN` pendiente de generar para `pynq_z2` y probar).
+- **Boot real en placa con la imagen empaquetada** (`BOOT.BIN` generado pero no probado).
+- **Preparar SD** (`sd_prepare.sh /dev/sdX ./pynq_z2` — solo con autorización y dispositivo correcto).
+- **Arrancar PYNQ-Z2 desde SD**; sesión UART 115200.
+- **Cargar overlay Linux** (`load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`).
+- **Prueba DMA 16/16 bajo Linux** y opciones 1-4 de `fsm_demo` en la placa.
 
 > **Binarios no versionados** (decisión del estudiante, confirmada): `petalinux/overlay/*.dtbo`, `petalinux/overlay/*.dtb` y `vitis/tests/test_algo` permanecen en este equipo pero **no se versionan** (cubiertos por `.gitignore` salvo excepciones explícitas; el repositorio queda limpio de artefactos binarios, todos regenerables con los comandos indicados en `docs/CHECKLIST_ESTUDIANTE.md`).
 
 ## Criterios de aceptación (instrucfciones.md)
 
-- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (150/150) ✅ · BD completa sintetizada y bitstream generado por Vivado 2022.2 (6 warnings, 0 errors) ✅ · `xsct` plataforma standalone+freertos (tick 1000 Hz, heap 64 KB) ✅ · `baremetal`/`freertos` ELFs compilados contra esa plataforma ✅ · PetaLinux SDK + build + `BOOT.BIN` completo (para `pynq_z1`, pendiente regenerar para `pynq_z2`) ✅ · C compilado en host sin warnings ✅ · `bit2bin.py` pruebas ✅ · `dtc -@` overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅. **Placa no probada: REQUIERE HARDWARE.**
+- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (150/150) ✅ · BD completa sintetizada y bitstream generado por Vivado 2022.2 (6 warnings, 0 errors) ✅ · `xsct` plataforma standalone+freertos (tick 1000 Hz, heap 64 KB) ✅ · `baremetal`/`freertos` ELFs compilados contra esa plataforma ✅ · PetaLinux SDK + build + `BOOT.BIN` completo para `pynq_z2` ✅ · C compilado en host sin warnings ✅ · App Linux cross-compilada para ARM (`fsm_demo_arm`, 0 warnings) ✅ · `bit2bin.py` pruebas ✅ · `dtc -@` overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅. **Placa no probada: REQUIERE HARDWARE.**

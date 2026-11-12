@@ -33,8 +33,8 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 1. `petalinux-create -t project -s ~/pynq_z1.bsp -n pynq_z2` → proyecto `pynq_z2` OK. **[PETALINUX] EJECUTADO**
 2. `petalinux-build` → `images/linux/` completo (image.ub, BOOT.BIN, rootfs.tar.gz, u-boot.bin, zynq_fsbl.elf). **[PETALINUX] EJECUTADO**
 3. `petalinux-package --boot --fsbl zynq_fsbl.elf --fpga system.bit --u-boot --force` → **`BOOT.BIN` generado**. **[PETALINUX] EJECUTADO**
-4. Cross-compilar app de Linux con el SDK de PetaLinux (`arm-linux-gnueabihf-gcc` del `components/yocto/buildtools/...`): `arm-linux-gnueabihf-gcc -O2 -Wall -Wextra main.c fpga_ctl.c -o fsm_demo` → 0 warnings. **[PETALINUX] pendiente en VM**
-4. **[PETALINUX][PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./pynq_z2` — pendiente hardware.
+4. Cross-compilar app de Linux con el SDK de PetaLinux: `/home/julian/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -DSIMULATED_HARDWARE fpga_ctl.c main.c -o fsm_demo_arm` → ELF 32-bit ARM, 0 warnings. **[PETALINUX] EJECUTADO**
+5. **[PETALINUX][PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./pynq_z2` — pendiente hardware.
 5. Arrancar PYNQ-Z2 desde SD; sesión UART 115200. **[PLACA]** pendiente.
 6. Cargar overlay Linux: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`. **[PLACA]** pendiente.
 7. `sudo ./fsm_demo` → opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[PLACA]** pendiente.
