@@ -1,12 +1,12 @@
 # docs/CHECKLIST_ESTUDIANTE.md — Orden de ejecución con herramientas disponibles
 
-Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resultado esperado**. Niveles: **[EJECUTADO]** = hecho y verificado en la VM · **[VIVADO]** / **[VITIS]** / **[PETALINUX]** = necesita herramienta AMD (ya instaladas en la VM; pasos realizados) · **[PLACA]** = requiere la PYNQ-Z1 (pendiente).
+Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resultado esperado**. Niveles: **[EJECUTADO]** = hecho y verificado en la VM · **[VIVADO]** / **[VITIS]** / **[PETALINUX]** = necesita herramienta AMD (ya instaladas en la VM; pasos realizados) · **[PLACA]** = requiere la PYNQ-Z2 (pendiente).
 
-> Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2 instalados en la VM `~/VMs/pynq-z1-2022.2/` siguiendo **`docs/INSTALACION_2022.2.md`**; tarjeta PYNQ-Z1 **pendiente**; hardware-USB aún no conectado.
+> Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2 instalados en la VM `~/VMs/pynq-z2-2022.2/` siguiendo **`docs/INSTALACION_2022.2.md`**; tarjeta PYNQ-Z2 **pendiente**; hardware-USB aún no conectado.
 
 ## Fase 0 — Salud del repositorio (sin herramientas AMD) ✅ EJECUTADO
 
-1. `python3 vivado/scripts/verify_bd.py` → **153/153 PASS**. **[EJECUTADO]**
+1. `python3 vivado/scripts/verify_bd.py` → **150/150 PASS**. **[EJECUTADO]**
 2. Testbenches GHDL (`ghdl -a/-e/-r --std=08`) → los 5 `SUCCESS`. **[EJECUTADO]**
 3. `python3 petalinux/tests/test_bit2bin.py` → `[ÉXITO]`. **[EJECUTADO]**
 4. Host C: `gcc -O2 -Wall -Wextra -Ipetalinux/app petalinux/app/fpga_ctl.c petalinux/app/main.c -o fsm_demo` → 0 warnings. **[EJECUTADO]**
@@ -30,11 +30,12 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 
 ## Fase 3 — PetaLinux (Linux embebido) ✅ EJECUTADO (hasta SD, sin placa)
 
-1. `petalinux-create -t project -s ~/pynq_z1.bsp -n pynq_z1` → proyecto OK. **[PETALINUX] EJECUTADO**
+1. `petalinux-create -t project -s ~/pynq_z1.bsp -n pynq_z2` → proyecto `pynq_z2` OK. **[PETALINUX] EJECUTADO**
 2. `petalinux-build` → `images/linux/` completo (image.ub, BOOT.BIN, rootfs.tar.gz, u-boot.bin, zynq_fsbl.elf). **[PETALINUX] EJECUTADO**
 3. `petalinux-package --boot --fsbl zynq_fsbl.elf --fpga system.bit --u-boot --force` → **`BOOT.BIN` generado**. **[PETALINUX] EJECUTADO**
-4. **[PETALINUX][PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./pynq_z1` — pendiente hardware.
-5. Arrancar PYNQ-Z1 desde SD; sesión UART 115200. **[PLACA]** pendiente.
+4. Cross-compilar app de Linux con el SDK de PetaLinux (`arm-linux-gnueabihf-gcc` del `components/yocto/buildtools/...`): `arm-linux-gnueabihf-gcc -O2 -Wall -Wextra main.c fpga_ctl.c -o fsm_demo` → 0 warnings. **[PETALINUX] pendiente en VM**
+4. **[PETALINUX][PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./pynq_z2` — pendiente hardware.
+5. Arrancar PYNQ-Z2 desde SD; sesión UART 115200. **[PLACA]** pendiente.
 6. Cargar overlay Linux: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`. **[PLACA]** pendiente.
 7. `sudo ./fsm_demo` → opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[PLACA]** pendiente.
 

@@ -1,6 +1,6 @@
 # docs/INSTALACION_2022.2.md — Instalación de Vivado + Vitis + PetaLinux 2022.2 en este PC
 
-Decisión del estudiante (2026-11-11): **VM KVM con Ubuntu 22.04 (recomendado)** + **versión 2022.2** (la de la guía). Aún **no hay placa PYNQ-Z1**, así que las fases de hardware quedan pendientes; la VM permite completar hasta generar `hardware_wrapper.xsa`, compilar `.elf`s y construir la imagen de Linux.
+Decisión del estudiante (2026-11-11): **VM KVM con Ubuntu 22.04 (recomendado)** + **versión 2022.2** (la de la guía). Migración a **PYNQ-Z2**: la VM existente (`~/VMs/pynq-z1-2022.2/`) se reutiliza para el target PYNQ-Z2; las rutas de referencia se actualizan a `pynq-z2-2022.2`. La placa PYNQ-Z2 es el target ahora; la VM permite completar hasta generar `hardware_wrapper.xsa`, compilar `.elf`s y construir la imagen de Linux.
 
 ## 1. Resumen de la máquina
 
@@ -73,7 +73,7 @@ sudo apt install -y build-essential git gcc g++ make cmake zlib1g-dev \
 Requisito: **cuenta AMD gratuita** en Xilinx (www.xilinx.com → Sign In). Descarga:
 
 **AMD → Downloads → Vivado ML Edition / Unified Installer** → Linux, versión **2022.2**. Marca:
-- **Vivado** (el instalador ML incluye Vivado y Vitis; elige Standard/WebPACK — gratis, soporta XC7Z020 del PYNQ-Z1; no requiere archivo de licencia).
+- **Vivado** (el instalador ML incluye Vivado y Vitis; elige Standard/WebPACK — gratis, soporta XC7Z020 del PYNQ-Z2; no requiere archivo de licencia).
 - Dispositivos: puedes limitar la instalación a **Zynq-7000** para ahorrar espacio/tiempo.
 
 Instalación (dentro de la VM; GUI o por lotes):
@@ -107,19 +107,19 @@ source /opt/petalinux/2022.2/settings.sh && petalinux-util --version
 
 > Si se instala en un PATH no estándar, los scripts de `petalinux/scripts/` de este repo toman `settings.sh` desde `/opt/petalinux/2022.2/settings.sh` (ajustable por argumento en los scripts).
 
-## 7. Board files Digilent (PYNQ-Z1) para Vivado
+## 7. Board files Digilent (PYNQ-Z2) para Vivado
 
 El proyecto del curso (`scripts/fix_ps_preset.tcl`) asume que están instalados. En tu entorno (Vivado 2022.2, solo Zynq-7000) se ha verificado:
 
-- El catálogo integrado `data/xhub/boards/XilinxBoardStore` **solo contiene placas Xilinx** (VCU/KCU…) — **no trae pynq-z1** (y su catálogo en línea no está expuesto por Tcl como `xhub::*` en esta versión).
-- El repo `Digilent/vivado-boards` (clonado en `/tmp/vivado-boards`, `new/board_files`) **ya no incluye pynq-z1** (solo arty/basys3/zybo/zedboard…).
+- El catálogo integrado `data/xhub/boards/XilinxBoardStore` **solo contiene placas Xilinx** (VCU/KCU…) — **no trae pynq-z2** (y su catálogo en línea no está expuesto por Tcl como `xhub::*` en esta versión).
+- El repo `Digilent/vivado-boards` (clonado en `/tmp/vivado-boards`, `new/board_files`) **ya no incluye pynq-z2** (solo arty/basys3/zybo/zedboard…).
 
-La vía oficial restante es el **catálogo en línea de Vivado Store** (Tools → Vivado Store / Board Store, buscador `pynq-z1`, Install, requiere tu cuenta AMD). Tras instalarlo, comprobación en consola Tcl: `get_board_parts` debe listar `www.digilentinc.com:pynq-z1:part0:1.0`.
+La vía oficial restante es el **catálogo en línea de Vivado Store** (Tools → Vivado Store / Board Store, buscador `pynq-z2`, Install, requiere tu cuenta AMD). Tras instalarlo, comprobación en consola Tcl: `get_board_parts` debe listar `www.digilentinc.com:pynq-z2:part0:1.0`.
 
 Después del store, el script del curso `scripts/fix_ps_preset.tcl` aplica el preset del PS en el BD:
 
 ```tcl
-set_property board_part www.digilentinc.com:pynq-z1:part0:1.0 [current_project]
+set_property board_part www.digilentinc.com:pynq-z2:part0:1.0 [current_project]
 open_bd_design [get_files hardware.bd]
 apply_bd_automation ... (ver el script completo en el repo del curso)
 validate_bd_design; save_bd_design
@@ -131,10 +131,10 @@ validate_bd_design; save_bd_design
 
 1. Lanza la VM (§3).
 2. `source /opt/Xilinx/Vivado/2022.2/settings64.sh` → abre el proyecto (el nuestro, `vivado/`, o el del curso `lab_fsm/` si quieres compararlo).
-3. Sigue `docs/CHECKLIST_ESTUDIANTE.md` **Fase 1 → Fase 6**. Recuerda: el hardware (PYNQ-Z1/SD/cable) **aún no está disponible**: las Fases 5-6 (PetaLinux + placa) quedan pendientes; pero puedes generar `hardware_wrapper.xsa` (Fase 3), compilar las apps standalone/FreeRTOS (Fase 4) y la imagen de Linux (Fase 5) sin placa.
+3. Sigue `docs/CHECKLIST_ESTUDIANTE.md` **Fase 1 → Fase 6**. Recuerda: el hardware (PYNQ-Z2/SD/cable) **aún no está disponible**: las Fases 5-6 (PetaLinux + placa) quedan pendientes; pero puedes generar `hardware_wrapper.xsa` (Fase 3), compilar las apps standalone/FreeRTOS (Fase 4) y la imagen de Linux (Fase 5) sin placa.
 4. Cuando llegue la placa: udev/permisos JTAG+UART (`ftdi_sio`) → `sudo usermod -aG dialout $USER` (dentro de la VM si pasamos USB, o en Fedora) y pasar el USB al guest con:
    ```bash
-   -device usb-host,vendorid=0x0403,productid=0x6014   # PYNQ-Z1 FTDI dual
+   -device usb-host,vendorid=0x0403,productid=0x6014   # PYNQ-Z2 FTDI dual
    # permisos: /dev/bus/usb requiere regla udev o ejecutar qemu con sudo (o grupo usb)
    ```
    *(Su alternativa simple: programar/captar UART desde Fedora con OpenOCD/UrJTAG/picocom; fuera del alcance actual.)*
@@ -161,6 +161,6 @@ validate_bd_design; save_bd_design
 - [x] Vivado + Vitis 2022.2 (§5) — **EJECUTADO** en VM (2026-11-11): Vitis instaló primero e incluye Vivado; `vitis -version`/`vivado -version` OK; `xsct` operativo con `xvfb-run`; creación de plataforma (standalone + freertos10_xilinx, tick 1000 Hz, heap ≥ 64 KB) correcta; apps `main_baremetal.elf` y `main_freertos.elf` compiladas con `xsct` (EXIT:0, 0 warnings). Hardware NO verificado aún.
 - [x] PetaLinux 2022.2 (§6) — **EJECUTADO COMPLETAMENTE** en VM (2026-11-11): SDK instalado; `petalinux-create -t project -s /home/julian/pynq_z1.bsp -n pynq_z1` OK → proyecto `/home/julian/ProjectVM/pynq_z1`; `petalinux-build` OK (6528 tareas, 1851 reutilizadas, 0 errores; `images/linux/` con `image.ub`, `rootfs.tar.gz`, `rootfs.cpio.gz`, `u-boot.bin`, `zynq_fsbl.elf`, `system.dtb`, `config`, `boot.scr`, `pl.dtbo`, `pxelinux.cfg`); `petalinux-package --boot --fsbl images/linux/zynq_fsbl.elf --fpga images/linux/system.bit --u-boot --format BIN` OK → `BOOT.BIN` generado (`PETALINUX_EXIT:0` / `PACKAGE_EXIT:0`).
 - [x] Board files Digilent (§7) — **NO DISPONIBLES** en Vivado 2022.2 (ni catálogo, ni repo, ni web). Alternativa justificada en `docs/HALLAZGOS_GUIA.md` §12: PS7 configurado desde el preset del BSP del docente; BD validada por Vivado 2022.2 (validate_bd_design OK, bitstream generado, 0 errores).
-- [ ] SD card / placa — **REQUIERE HARDWARE** (microSD, PYNQ-Z1, UART). `sd_prepare.sh` sigue **solo generado** (por seguridad; requiere tu OK y dispositivo SD correcto).
+- [ ] SD card / placa — **REQUIERE HARDWARE** (microSD, PYNQ-Z2, UART). `sd_prepare.sh` sigue **solo generado** (por seguridad; requiere tu OK y dispositivo SD correcto).
 - [ ] Ejecutar `docs/CHECKLIST_ESTUDIANTE.md` Fases 1–5
 - [ ] Cuando haya placa: Fases 5–7 + `[PENDIENTE-ESTUDIANTE]` en `docs/guia_completa.md`

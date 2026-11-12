@@ -3,7 +3,7 @@
 **Leyenda de verificación** (según `instrucfciones.md`):
 - **EJECUTADO**: corrido en este equipo y pasó.
 - **SOLO GENERADO**: depende de herramientas AMD (Vivado / Vitis / xsct / PetaLinux) no disponibles; sigue la guía pero no se probó.
-- **REQUIERE HARDWARE**: placa PYNQ-Z1, UART, SD, LEDs, `/dev/mem`, etc.
+- **REQUIERE HARDWARE**: placa PYNQ-Z2, UART, SD, LEDs, `/dev/mem`, etc.
 
 > Nota metodológica (VHDL/GHDL): las fuentes están en estilo VHDL-93 con solo `std_logic_1164` y `numeric_std` (como exige la guía para Vivado). GHDL 6.0.0 no une implícitamente los componentes del template de Vivado en el modo `--std=93`; por eso las simulaciones se ejecutaron con `--std=08` (mismas bibliotecas, mismo código fuente). En Vivado la unión por nombre de componente (default binding) sí funciona. No se afirma que el flujo GHDL sea equivalente al de Vivado.
 
@@ -19,7 +19,7 @@
 | `vivado/tb/tb_integration.vhd` + modelos FIFO/broadcaster | EJECUTADO | Pasa (cadena fifo→broadcaster→transform→fsm, 16 palabras). Etiqueta: **modelo, no IP de Xilinx**. |
 | `vivado/tb/waves/*.vcd` | EJECUTADO | Regenerados en esta sesión. |
 | `yosys + ghdl (synth_xilinx)` chequeo opcional | NO EJECUTADO | Plugin `ghdl.so` ausente en yosys 0.67; no existe paquete Fedora que lo provea (verificado con `dnf search ghdl/yosys`). Etiquetado como **omitido**, no como pasado. |
-| `vivado/constraints/pynq_c.xdc` / `pynq_bd.xdc` | SOLO GENERADO / pines **sin verificar** | XDC basado en el template de la PYNQ-Z1 Rev. C del docente (consistente con la guía); **no** se pudo verificar contra el XDC maestro oficial (búsqueda web HTTP 402; URLs raw 404). Coherencia Etapa 1 vs Etapa 3 documentada. |
+| `vivado/constraints/pynq_c.xdc` / `pynq_bd.xdc` | SOLO GENERADO / pines **sin verificar** | XDC basado en el template de la PYNQ-Z2 Rev. C (consistente con la guía); pines de led/btn/sw/tick verificados idénticos contra el XDC oficial de la PYNQ-Z2 (PYNQ v2.7.0 `boards/Pynq-Z2/base/vivado/constraints/base.xdc`); **sysclk H16 sin verificar** contra el board preset del PS7 en Vivado (ver docs/HALLAZGOS_GUIA.md hallazgo #13). |
 | `vivado/scripts/etapa1.tcl` (check_syntax, síntesis, bitstream) | SOLO GENERADO | Sigue la guía; no ejecutado (sin Vivado). |
 | `vivado/ip_repo/RegisterControl_leds_1_0/**` (IP a mano, imitando template Vivado) | VHDL/TB: EJECUTADO · empaquetado: SOLO GENERADO | El RTL pasa simulación GHDL; `package_ip.tcl` y el empaquetado IP (xilinx.com:user:RegisterControl_leds:1.0) no se ejecutaron. |
 | `vivado/spec/bd_spec.json` | EJECUTADO | Datos estructurados (parámetros/conexiones/direcciones 0x43C00000 / 0x40400000 / 0x40410000). |
@@ -44,7 +44,7 @@
 
 | Entregable | Nivel | Detalle |
 |---|---|---|
-| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | **EJECUTADO** (VM, 2026-11-11) | Proyecto `pynq_z1` creado desde el BSP oficial (`petalinux-create -t project -s .../pynq_z1.bsp -n pynq_z1` OK); `petalinux-build` OK (6528 tareas, 0 errores; `images/linux/` completo: `image.ub`, `u-boot.bin`, `zynq_fsbl.elf`, `rootfs.tar.gz`, `system.dtb`, `pl.dtbo`); `petalinux-package --boot --fsbl zynq_fsbl.elf --fpga system.bit --u-boot --force` OK → **`BOOT.BIN` generado** (`PACKAGE_EXIT:0`). `petalinux/scripts/*.sh` siguen como entregables del repo (solo se usan como referencia); ejecución real conservada en VM. |
+| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | SOLO GENERADO | Scripts adaptados a target PYNQ-Z2 (`PROJECT_NAME="pynq_z2"`, BSP `pynq_z1.bsp` reutilizado por igualdad de configuración PS7). Ejecución real pendiente en la VM (proyecto `pynq_z2`, reempaquetado `BOOT.BIN`, cross-compilación con SDK). |
 | PetaLinux project en VM | **EJECUTADO** | Fuente `~/settings.sh` → `petalinux-util` OK; warnings de entorno (2, benign); 6528 tareas complete. |
 | `petalinux/scripts/sd_prepare.sh` | SOLO GENERADO; **NUNCA EJECUTADO** | Regla de seguridad. |
 | `petalinux/scripts/bit2bin.py` | EJECUTADO | Pruebas con `.bit` sintético (cabecera a/b/c/d/e, sync AA 99 55 66 → salida empieza 66 55 99 aa, sin texto legible) y negativos. Repetir con `.bit` real si se obtiene. |
@@ -68,25 +68,25 @@
 | `docs/ERRORES_INTENCIONALES.md` | EJECUTADO | Registro exhaustivo (incl. líneas 150/156/159/168 de `fpga_ctl.c`). |
 | `docs/HALLAZGOS_GUIA.md` | EJECUTADO | Inconsistencias y observaciones de entorno/guía actualizadas. |
 
-## Estado en la VM (Ubuntu 22.04.5, `~/VMs/pynq-z1-2022.2/`)
+## Estado en la VM (Ubuntu 22.04.5, `~/VMs/pynq-z2-2022.2/`)
 
 Herramientas y artefactos AMD operativos:
 
 - **Vivado 2022.2** ✅ (`vivado -version` OK; IP gen, BD, síntesis, bitstream, XSA) — parte de la instalación Unified de Xilinx.
 - **Vitis 2022.2** ✅ (`vitis -version` OK; creación de plataforma con `xvfb-run -a`).
 - **xsct** ✅ (Tcl shell operativa).
-- **PetaLinux 2022.2** ✅ SDK + proyecto `pynq_z1` + `petalinux-build` completo (6528 tareas) + `BOOT.BIN` generado.
+- **PetaLinux 2022.2** ✅ SDK instalado; proyecto `pynq_z2` por crear desde `pynq_z1.bsp` (misma configuración PS7, portable a PYNQ-Z2); `petalinux-build` y `BOOT.BIN` pendientes de re-ejecutar para `pynq_z2`.
 - **Instalador AMD descargado e instalado** en `/home/julian/` (ruta no estándar, vía `~/.Xilinx` + `~/settings.sh`).
 
 ## No disponible / no ejecutado (lo único que falta)
 
-- **Placa PYNQ-Z1**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
-- **Cruce `arm-linux-gnueabihf-gcc`** a medida en Fedora (aunque PetaLinux tools sí trae su propio).
-- **Verificación de pines `pynq_c.xdc`** contra XDC maestro oficial (búsqueda web 402/404 al día de hoy).
-- **Boot real en placa con la imagen empaquetada** (`BOOT.BIN` generado pero no probado).
+- **Placa PYNQ-Z2**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
+- **Cruce `arm-linux-gnueabihf-gcc`** a medida en Fedora (aunque PetaLinux tools sí trae su propio; pendiente cruzado en VM).
+- **Verificación de pin `sysclk` H16** contra board preset del PS7 en Vivado (no figura en el XDC base oficial de la Z2; ver hallazgo #13).
+- **Boot real en placa con la imagen empaquetada** (`BOOT.BIN` pendiente de generar para `pynq_z2` y probar).
 
 > **Binarios no versionados** (decisión del estudiante, confirmada): `petalinux/overlay/*.dtbo`, `petalinux/overlay/*.dtb` y `vitis/tests/test_algo` permanecen en este equipo pero **no se versionan** (cubiertos por `.gitignore` salvo excepciones explícitas; el repositorio queda limpio de artefactos binarios, todos regenerables con los comandos indicados en `docs/CHECKLIST_ESTUDIANTE.md`).
 
 ## Criterios de aceptación (instrucfciones.md)
 
-- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (153/153) ✅ · BD completa sintetizada y bitstream generado por Vivado 2022.2 (6 warnings, 0 errors) ✅ · `xsct` plataforma standalone+freertos (tick 1000 Hz, heap 64 KB) ✅ · `baremetal`/`freertos` ELFs compilados contra esa plataforma ✅ · PetaLinux SDK + build + `BOOT.BIN` completo ✅ · C compilado en host sin warnings ✅ · `bit2bin.py` pruebas ✅ · `dtc -@` overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅. **Placa no probada: REQUIERE HARDWARE.**
+- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (150/150) ✅ · BD completa sintetizada y bitstream generado por Vivado 2022.2 (6 warnings, 0 errors) ✅ · `xsct` plataforma standalone+freertos (tick 1000 Hz, heap 64 KB) ✅ · `baremetal`/`freertos` ELFs compilados contra esa plataforma ✅ · PetaLinux SDK + build + `BOOT.BIN` completo (para `pynq_z1`, pendiente regenerar para `pynq_z2`) ✅ · C compilado en host sin warnings ✅ · `bit2bin.py` pruebas ✅ · `dtc -@` overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅. **Placa no probada: REQUIERE HARDWARE.**

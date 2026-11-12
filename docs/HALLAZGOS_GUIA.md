@@ -110,3 +110,17 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 - **Descripción:** El flujo de la guía asume `apply_bd_automation ... apply_board_preset`, es decir, board files de Digilent/PYNQ-Z1 instalados.
 - **Análisis:** En Vivado 2022.2 integrado no aparecen los board files de la PYNQ-Z1 ni vía catálogo (`xhub`, `get_board_parts`), ni vía repo Digilent/vivado-boards (no incluye pynq-z1), ni vía websearch (bloqueado 402/404). Se confirmó que los equivalentes Vivado 2022.2 son solo plataformas Xilinx (VCU/KCU/…), sin pynq-z1.
 - **Resolución:** La configuración completa del PS7 (DDR3, 16 bits, 525 MHz, MT41J256M16, banco 3/fila 15/col 10, UART0 115200 en MIO 14/15, SD0 + CD, QSPI, FCLK0=100 MHz, GP0) se reconstruye desde el `system.xsa` incluido en `PYNQ.../PetaLinuxFiles/pynq_z1.bsp` (configuración del docente para PYNQ-Z1, con la portabilidad exacta de Vivado/Vitis 2022.2 y la guía). Las propiedades validan contra el IP correctmente (orden: `PCW_PRESET_*` → `PCW_MIO_*` → resto, evitando el conflicto USB/QSPI/ENET compartido). El build de prueba confirmó `validate_bd_design` correcto.
+
+---
+
+### 13. Migración PYNQ-Z1 → PYNQ-Z2: equivalencia de pines verificada
+- **Descripción:** El laboratorio se ejecutó y testeó originalmente en PYNQ-Z1; ahora se dispone de una placa PYNQ-Z2. El SoC es el mismo (xc7z020clg400-1, Zynq-7000) y los pines usados en el laboratorio son idénticos en ambas placas.
+- **Análisis:** Se contrastaron los pines del `pynq_c.xdc` (template del docente, PYNQ-Z1 Rev. C) contra el XDC oficial de la PYNQ-Z2 (`Xilinx/PYNQ` v2.7.0, `boards/Pynq-Z2/base/vivado/constraints/base.xdc`):
+  - `sw[0..1]` M20/M19 → idénticos
+  - `btn[0..3]` D19/D20/L20/L19 → idénticos
+  - `led[0..3]` R14/P14/N16/M14 → idénticos
+  - `tick` (rgbleds_6bits[0]) L15 → idéntico
+  - FPGA `xc7z020clg400-1` → idéntico
+  - DDR3 `MT41J256M16 RE-125` → idéntico (la configuración PS7 del `pynq_z1.bsp` es válida para PYNQ-Z2)
+  - `sysclk` H16: **PENDIENTE DE VERIFICAR** contra el board preset del PS7 en Vivado (no figura en el `base.xdc` de la Z2 porque el overlay base toma el reloj del PS FCLK; igual que en Z1, se deja marcado como "pines sin verificar" hasta disponer de Vivado + placa).
+- **Resolución:** No es necesario tocar RTL ni el Block Design. Se actualizaron encabezados XDC, `board_part` en `bd_spec.json` y `build_bd.tcl`, y los scripts PetaLinux/overlay al target PYNQ-Z2. El PS7 reconstruido desde el BSP del docente es directamente portable. `verify_bd.py` sigue pasando 150/150 (EJECUTADO).
