@@ -1,7 +1,7 @@
 {
   "design_name": "hardware",
   "target_part": "xc7z020clg400-1",
-  "board_part": "www.digilentinc.com:pynq-z1:part0:1.0",
+  "board_part": "www.digilentinc.com:pynq-z2:part0:1.0",
   "ip_repo_paths": [
     "./vivado/ip_repo"
   ],

@@ -1,7 +1,18 @@
-## This file is a general .xdc for the PYNQ-Z1 board Rev. C
+## This file is a general .xdc for the PYNQ-Z2 board (Digilent)
 ## To use it in a project:
 ## - uncomment the lines corresponding to used pins
 ## - rename the used ports (in each line, after get_ports) according to the top level signal names in the project
+##
+## MIGRACION PYNQ-Z1 -> PYNQ-Z2 (verificado contra el XDC oficial de la PYNQ-Z2,
+## repo Xilinx/PYNQ v2.7.0 -> boards/Pynq-Z2/base/vivado/constraints/base.xdc):
+##   sw[0..1]  M20 / M19                 == IDENTICOS en Z1 y Z2
+##   btn[0..3] D19 / D20 / L20 / L19     == IDENTICOS en Z1 y Z2
+##   led[0..3] R14 / P14 / N16 / M14     == IDENTICOS en Z1 y Z2
+##   tick (rgbleds_6bits[0]) L15         == IDENTICOS en Z1 y Z2
+##   FPGA       xc7z020clg400-1         == IDENTICOS en Z1 y Z2
+##   DDR3       MT41J256M16 RE-125      == IDENTICOS en Z1 y Z2
+##   sysclk H16: PENDIENTE DE VERIFICAR contra el board preset del PS7 en Vivado
+##     (no figura en base.xdc de la Z2 porque el overlay base toma el reloj del PS FCLK).
 
 ## Clock signal 125 MHz
 

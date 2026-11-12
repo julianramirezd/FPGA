@@ -8,7 +8,7 @@ set proj_name "lab_fsm_etapa1"
 set proj_dir  "./vivado/build_etapa1"
 set part_name "xc7z020clg400-1"
 
-puts "==> [ETAPA 1] Creando proyecto RTL para PYNQ-Z1 ($part_name)..."
+puts "==> [ETAPA 1] Creando proyecto RTL para PYNQ-Z2 ($part_name)..."
 create_project -force $proj_name $proj_dir -part $part_name
 
 # Configurar lenguaje de destino y simulador

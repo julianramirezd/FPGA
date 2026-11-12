@@ -7,9 +7,9 @@
 set proj_name "lab_fsm_hardware"
 set proj_dir  "./vivado/build_hardware"
 set part_name "xc7z020clg400-1"
-set board_part "www.digilentinc.com:pynq-z1:part0:1.0"
+set board_part "www.digilentinc.com:pynq-z2:part0:1.0"
 
-puts "==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z1..."
+puts "==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z2..."
 create_project -force $proj_name $proj_dir -part $part_name
 catch { set_property board_part $board_part [current_project] }
 set_property target_language VHDL [current_project]
@@ -204,7 +204,7 @@ connect_bd_net [get_bd_pins rst_ps7_0_100M/interconnect_aresetn] [get_bd_pins ps
 connect_bd_net [get_bd_pins rst_ps7_0_100M/peripheral_aresetn] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/M02_ARESETN] [get_bd_pins axi_mem_intercon/S00_ARESETN] [get_bd_pins axi_mem_intercon/S01_ARESETN] [get_bd_pins axi_mem_intercon/M00_ARESETN] [get_bd_pins RegisterControl_leds_0/s00_axi_aresetn] [get_bd_pins axi_dma_reception/axi_resetn] [get_bd_pins axi_dma_transmission/axi_resetn] [get_bd_pins fifo_generator_0/s_aresetn] [get_bd_pins axis_broadcaster_0/aresetn] [get_bd_pins stream_transform_0/aresetn] [get_bd_pins fifo_generator_1/s_aresetn] [get_bd_pins fsm_controller_0/rst] [get_bd_pins tick_generator_0/rst]
 
 # 6. Asignación del Mapa de Direcciones (Address Editor)
-#    Con esta configuración del PS7 (sin board files de pynq-z1), el asignador
+#    Con esta configuración del PS7 (sin board files de pynq-z2), el asignador
 #    de Vivado coloca los periféricos exactamente en los rangos de la guía
 #    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):
 #    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),

@@ -1,4 +1,7 @@
 ## Constraints for Stage 3 (Block Design)
+## Target board: PYNQ-Z2 (Digilent) - part xc7z020clg400-1
+## (migrated from PYNQ-Z1; all pins used here are identical on both boards,
+##  verified against PYNQ v2.7.0 boards/Pynq-Z2/base/vivado/constraints/base.xdc)
 ## Only led[3:0] and tick are external ports in hardware_wrapper
 ## sysclk, sw, and btn are provided via PS7 / AXI-Lite and MUST remain commented out.
 

@@ -24,9 +24,9 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append("set proj_name \"lab_fsm_hardware\"")
     lines.append("set proj_dir  \"./vivado/build_hardware\"")
     lines.append(f"set part_name \"{spec.get('target_part', 'xc7z020clg400-1')}\"")
-    lines.append(f"set board_part \"{spec.get('board_part', 'www.digilentinc.com:pynq-z1:part0:1.0')}\"\n")
+    lines.append(f"set board_part \"{spec.get('board_part', 'www.digilentinc.com:pynq-z2:part0:1.0')}\"\n")
 
-    lines.append("puts \"==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z1...\"")
+    lines.append("puts \"==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z2...\"")
     lines.append("create_project -force $proj_name $proj_dir -part $part_name")
     lines.append("catch { set_property board_part $board_part [current_project] }")
     lines.append("set_property target_language VHDL [current_project]\n")
@@ -58,8 +58,10 @@ def generate_tcl(spec_path, output_tcl_path):
             lines.append(f"create_bd_cell -type ip -vlnv {block_info['vlnv']} {block_name}")
             if block_name == "processing_system7_0":
                 # Configuración explícita del PS7 (orden validado en Vivado 2022.2):
-                # no hay board files de pynq-z1 disponibles; se reproduce la configuración
+                # no hay board files de pynq-z2 disponibles; se reproduce la configuración
                 # equivalente al preset extraída del pynq_z1.bsp (system.xsa del docente).
+                # La configuración PS7 es válida para PYNQ-Z1 y PYNQ-Z2 (mismo SoC xc7z020,
+                # mismo DDR3 MT41J256M16 RE-125, mismo MIO/UART0/SD0/QSPI).
                 for k, v in spec.get("ps_parameters", []):
                     lines.append(f"set_property CONFIG.{k} {{{v}}} [get_bd_cells processing_system7_0]")
                 lines.append("make_bd_pins_external [get_bd_pins processing_system7_0/DDR]")
@@ -159,7 +161,7 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append(f"connect_bd_net [get_bd_pins {spec['reset']['peripheral_aresetn']}] {rst_pins_str}\n")
 
     lines.append("# 6. Asignación del Mapa de Direcciones (Address Editor)")
-    lines.append("#    Con esta configuración del PS7 (sin board files de pynq-z1), el asignador")
+    lines.append("#    Con esta configuración del PS7 (sin board files de pynq-z2), el asignador")
     lines.append("#    de Vivado coloca los periféricos exactamente en los rangos de la guía")
     lines.append("#    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):")
     lines.append("#    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),")

@@ -6,7 +6,7 @@ Lee vivado/scripts/build_bd.tcl y lo compara rigurosamente contra vivado/spec/bd
 Verifica:
 1. Existencia y VLNV/módulo de cada celda.
 2. Parámetros de cada bloque (DMAs, FIFOs, Broadcaster, Interconnects, Tick Generator).
-2.1 Configuración completa del PS7 (orden validado en Vivado 2022.2; pynq-z1 sin board files).
+2.1 Configuración completa del PS7 (orden validado en Vivado 2022.2; pynq-z2 sin board files).
 2.2 Puertos FIXED_IO y DDR externos.
 3. Conexiones de interfaces AXI y AXI-Stream.
 4. Conexiones de señales discretas (mode, val, tick, led).
@@ -63,7 +63,7 @@ def verify_bd(spec_path, tcl_path):
                 errors.append(f"Parámetro ausente o incorrecto en '{b_name}': CONFIG.{p_name} != {p_val}")
 
     # 2.1 Verificación de la configuración completa del PS7 (orden validado en Vivado 2022.2)
-    print("\n--- 2.1 Verificación de Parámetros del PS7 (pynq-z1, orden validado) ---")
+    print("\n--- 2.1 Verificación de Parámetros del PS7 (pynq-z2, orden validado) ---")
     for k, v in spec.get("ps_parameters", []):
         pattern = rf"set_property\s+CONFIG\.{re.escape(k)}\s*\{{\s*{re.escape(v)}\s*\}}"
         if re.search(pattern, tcl_content):
