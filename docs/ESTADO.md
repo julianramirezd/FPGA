@@ -46,7 +46,7 @@
 | `vitis/freertos/main_freertos.c` | **EJECUTADO (Vitis real)** / ejecución: REQUIERE PLACA | Compilado con `xsct` → `main_freertos.elf` (500956 bytes); `uart_rx` prio 3, `cli` prio 2, `heartbeat` prio 1. |
 | `vitis/tests/stubs/*.h` | EJECUTADO | Stubs **propios** solo para verificación sintáctica host. |
 | `vitis/tests/test_algo.c` | EJECUTADO | x+5/x−2, 0→4294967294, 1→6, 2→0, 3→8, wrap overflow; 16/16; 3 errores detectados. |
-| Cross-compilación `arm-linux-gnueabihf-gcc` | NO EJECUTADO | No empaquetado en Fedora 45 (sin glibc del target). Verificación en host con `-O2 -Wall -Wextra` (0 avisos). |
+| Cross-compilación `arm-linux-gnueabihf-gcc` | **EJECUTADO** (VM) | `fsm_demo_arm` ELF 32-bit ARM EABI5, 17 668 B, GCC 11.2.0 de Vitis (`gnu/aarch32/lin/gcc-arm-linux-gnueabi`), `-O2 -Wall -Wextra` **sin** `-DSIMULATED_HARDWARE`, 0 avisos. En Fedora 45 no hay toolchain ARM (ver `HALLAZGOS_GUIA.md`). |
 | Prueba DMA 16/16 en hardware | REQUIERE HARDWARE | No ejecutada (sin placa). |
 
 ## Sesión 2b — Vitis para Arty Z7-20 (13-11-2026)
@@ -69,7 +69,7 @@ generado por Vivado para la Arty (board `part0:1.1`).
 
 | Entregable | Nivel | Detalle |
 |---|---|---|
-| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | SOLO GENERADO | Flujo **XSA** para Arty Z7-20: `create_project.sh ./hardware_wrapper.xsa arty_z7_20` usa `petalinux-create -t project --template zynq` + `petalinux-config --get-hw-description`; `PROJECT_NAME=arty_z7_20`. No se ejecutó PetaLinux 2022.2 para esta placa. El BSP de Arty Z7-20 de Digilent es de 2017.4 y no es compatible con 2022.2. |
+| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | **EJECUTADO** (VM, PetaLinux 2022.2) | Flujo **XSA** para Arty Z7-20: `create_project.sh ./hardware_wrapper.xsa arty_z7_20` → `petalinux-create -t project --template zynq` + `petalinux-config --get-hw-description` (XSA renombrado a `system.xsa`), `system-user.dtsi` instalado. `petalinux-build` → **4232/4232 tareas OK**, 2 warnings (glibc uninative, OS no validado). `package_boot.sh` → **`BOOT.BIN` 4.9 MB** (`Bootimage generated successfully`). Artefactos: `image.ub` 17 MB, `rootfs.tar.gz` 12 MB, `system.bit` 3.9 MB, `u-boot.bin` 945 KB, `zynq_fsbl.elf` 442 KB, `system.dtb` 20 KB. DTB verificado: SD0 `status = "okay"`, QSPI `xlnx,zynq-qspi-1.0`, `reserved-memory/dma_buf@0x1c000000`. El BSP de Arty Z7-20 de Digilent es de 2017.4 y no es compatible con 2022.2, por eso se usa el flujo XSA. |
 | `petalinux/scripts/sd_prepare.sh` | SOLO GENERADO; **NUNCA EJECUTADO** | Regla de seguridad; preflight de imágenes y montajes temporales con limpieza por `trap`. Copia `fsm_demo_arm` a `/home/root/` si existe. |
 | `petalinux/scripts/bit2bin.py` | EJECUTADO | Pruebas con `.bit` sintético (cabecera a/b/c/d/e, sync AA 99 55 66 → salida empieza 66 55 99 aa, sin texto legible) y negativos. Repetir con `.bit` real si se obtiene. |
 | `petalinux/tests/test_bit2bin.py` | EJECUTADO | Suite completa PASS. |
@@ -79,7 +79,7 @@ generado por Vivado para la Arty (board `part0:1.1`).
 | `petalinux/app/fpga_ctl.h`, `fpga_ctl.c` | EJECUTADO (host y `-DSIMULATED_HARDWARE`) / dispositivo: REQUIERE HARDWARE | `-O2 -Wall -Wextra` 0 avisos; capa `SIMULATED_HARDWARE`; mmap+`O_SYNC`; bases 0x43C00000/0x40400000/0x40410000; buffers 0x1C000000/0x1C001000; menú 1-4 + prueba 16/16; `pl_load` copia `.bin` a `/lib/firmware` y escribe `fpga_manager`. |
 | `petalinux/app/main.c` | EJECUTADO (host) | Ídem; opciones 0-4 y 9. Huecos corregidos. |
 | `petalinux/tests/test_transform.c` | EJECUTADO | Casos de borde, conteo 16/16, entrada 0 → 4294967294; 0 fallos. |
-| Cross-compilación `arm-linux-gnueabihf-gcc` | NO EJECUTADO | No empaquetado en Fedora 45. En VM PetaLinux tools trae `arm-linux-gnueabihf-gcc` en `/home/julian/components/yocto/buildtools/...` pero no se cruzó aún. |
+| Cross-compilación `arm-linux-gnueabihf-gcc` | **EJECUTADO** (VM) | Con el GCC 11.2.0 de Vitis: `fsm_demo_arm` ELF ARM EABI5 de 17 668 B, enlazado dinámico (`ld-linux-armhf.so.3`), `-O2 -Wall -Wextra` **sin** `-DSIMULATED_HARDWARE`, 0 avisos. Ejecución en placa: REQUIERE HARDWARE. |
 | Prueba DMA bajo Linux 16/16 | REQUIERE HARDWARE | No ejecutada. |
 
 ## Documentación
@@ -103,9 +103,9 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
 - **Vivado 2022.2** ✅ (`vivado -version` OK; IP gen, BD, síntesis, bitstream, XSA) — parte de la instalación Unified de Xilinx.
 - **Vitis 2022.2** ✅ (`vitis -version` OK; creación de plataforma con `xvfb-run -a`).
 - **xsct** ✅ (Tcl shell operativa).
-- **PetaLinux 2022.2** ✅ SDK instalado; proyecto `pynq_z2` creado desde `pynq_z1.bsp` en `/home/julian/ProjectVM/pynq_z2`; `petalinux-build` OK (6528 tareas, todas success; `images/linux/` completo: `image.ub`, `u-boot.bin`, `zynq_fsbl.elf`, `system.bit`, `system.dtb`, `pl.dtbo`, `rootfs.tar.gz`); `petalinux-package --boot` OK → **`BOOT.BIN` generado** (`Bootimage generated successfully`). **Este build no corresponde a la Arty Z7-20.**
+- **PetaLinux 2022.2** ✅ SDK instalado. Build antiguo `pynq_z2` (target PYNQ-Z2) en `/home/julian/ProjectVM/pynq_z2` (6528 tareas). **Build nuevo `arty_z7_20` (target Arty Z7-20, flujo XSA) EJECUTADO**: 4232 tareas, `BOOT.BIN` 4.9 MB + `image.ub` 17 MB + `rootfs.tar.gz` 12 MB (ver Sesión 3 y `docs/MIGRACION_ARTY_Z7_20.md`).
 - **Cross-compiler ARM** ✅ `/home/julian/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc` (GCC 11.2.0).
-- **App Linux cross-compilada** ✅ `fsm_demo_arm` (ELF 32-bit ARM, `-O2 -Wall -Wextra -DSIMULATED_HARDWARE`, 0 warnings) — **solo válida para pruebas simuladas**: para la placa hay que recompilar **sin** `-DSIMULATED_HARDWARE` (ver `docs/MIGRACION_ARTY_Z7_20.md` §4, Fase 5).
+- **App Linux cross-compilada** ✅ dos variantes: (a) con `-DSIMULATED_HARDWARE`, solo para probar la lógica en el PC; (b) **para la placa, sin esa macro**: `fsm_demo_arm` ELF 32-bit ARM EABI5 de 17 668 B, GCC 11.2.0 de Vitis, 0 warnings (**EJECUTADO** en la VM). Ver `docs/MIGRACION_ARTY_Z7_20.md` §4, Fase 5.
 - **Instalador AMD descargado e instalado** en `/home/julian/` (ruta no estándar, vía `~/.Xilinx` + `~/settings.sh`).
 
 ## Migración a Arty Z7-20 (13-11-2026)
@@ -125,16 +125,17 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
   `HAS_TLAST`) y árbol MIO con `SD 0` / `qspi0_*`.
 - **Vitis 2022.2 real (EJECUTADO)**: plataforma + FSBL + `main_baremetal.elf` +
   `main_freertos.elf` construidos desde el XSA de la Arty.
-- **Pendiente**: PetaLinux → `BOOT.BIN`, preparar SD y probar en placa. Detalle
-  y comandos: [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
+- **Pendiente**: preparar la microSD (con autorización del usuario) y probar el
+  arranque en placa. Detalle y comandos:
+  [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md) (Fase 6).
 
 ## No disponible / no ejecutado (lo único que falta)
 
 - **Placa Arty Z7-20**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
   El host **no enumera** el FT2232H (`0403:6010`): placa alimentada (PGOOD)
   pero sin USB. Falta probar otro cable de datos / otro puerto del portátil.
-- **Reejecutar PetaLinux** con el XSA (`arty_z7_20`) y empaquetar `BOOT.BIN` — **SOLO GENERADO** (siguiente paso).
-- **Boot real en placa con la imagen empaquetada** (BOOT.BIN aún no generado para Arty).
+- **PetaLinux `arty_z7_20` + `BOOT.BIN`** — **EJECUTADO** (4232/4232 tareas, BOOT.BIN 4.9 MB).
+- **Boot real en placa con la imagen empaquetada** (BOOT.BIN listo: 4.9 MB; falta programar la SD y arrancar).
 - **Preparar SD** (`sd_prepare.sh /dev/sdX ./arty_z7_20` — solo con autorización y dispositivo correcto).
 - **Arrancar Arty Z7-20 desde SD**; jumper en SD, sesión UART 115200.
 - **Cargar overlay Linux** (`load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`).
@@ -145,5 +146,5 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
 ## Criterios de aceptación (instrucfciones.md)
 
 - Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (**157/157**) ✅ · `dtc -@` overlays ✅ · `bit2bin.py` pruebas ✅ · C compilado en host sin warnings ✅ · `bash -n`/`shellcheck` de scripts PetaLinux ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅.
-- **Pendiente de reejecutar para Arty Z7-20** (SOLO GENERADO): BD completa sintetizada y bitstream/XSA por Vivado 2022.2 · `xsct` plataforma standalone+freertos · ELFs baremetal/FreeRTOS · PetaLinux `arty_z7_20` + `BOOT.BIN`.
+- **Pendiente de reejecutar para Arty Z7-20**: ninguna etapa de herramienta (Vivado, Vitis, PetaLinux) queda SOLO GENERADO; lo único pendiente es la placa (REQUIERE HARDWARE).
 - **Placa no probada: REQUIERE HARDWARE** (Arty Z7-20).

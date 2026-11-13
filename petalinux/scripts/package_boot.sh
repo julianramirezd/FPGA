@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Script de empaquetado BOOT.BIN para Arty Z7-20 en PetaLinux 2022.2
-# Nivel de verificación: SOLO GENERADO (Sigue la guía del estudiante; no probado con PetaLinux)
+# Nivel de verificación: EJECUTADO (PetaLinux 2022.2 real, VM; BOOT.BIN 4.9 MB)
 #
 # BOOT.BIN para Zynq-7000 = FSBL + bitstream + U-Boot. La Arty Z7-20 arranca
 # este binario desde la partición FAT32 de la microSD (modo de boot SD).

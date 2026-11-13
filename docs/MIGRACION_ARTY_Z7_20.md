@@ -25,7 +25,7 @@ Este documento responde a dos preguntas:
 | **Vivado 2022.2 completo** (`build_bd.tcl`: BD + `validate_bd_design` + síntesis + implementación + bitstream + XSA) | **EJECUTADO** | **OK**. `validate_bd_design` sin errores; `write_bitstream completed successfully`; **WNS 2.719 ns, TNS 0.000, 0 endpoints incumplidos** (9297 endpoints); 5242/5242 nets enrutadas, 0 errores de ruteo. Utilización: 2414 LUT (4.54 %), 3444 FF (3.24 %), 4 BRAM (2.86 %), 0 DSP. `hardware_wrapper.xsa` 437 KB, `.bit` 3.9 MB |
 | **XSA exportado (`hardware.hwh`)** | **EJECUTADO** | `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, DDR `0x00000000–0x1FFFFFFF` |
 | **Vitis 2022.2** (`create_platform.tcl` + `build_apps.tcl`) sobre ese XSA | **EJECUTADO** | Plataforma `hardware_platform` + `fsbl.elf`; `main_baremetal.elf` (249 664 B) y `main_freertos.elf` (502 976 B), 0 warnings de usuario; FreeRTOS tick 1000 Hz, heap 64 KB |
-| PetaLinux (proyecto `arty_z7_20`, `BOOT.BIN`) | **SOLO GENERADO** | Flujo XSA escrito; no ejecutado para esta placa |
+| PetaLinux (proyecto `arty_z7_20`, `BOOT.BIN`) | **EJECUTADO** | `create_project.sh ./hardware_wrapper.xsa arty_z7_20`: `petalinux-create -t project --template zynq` + `petalinux-config --get-hw-description` (XSA renombrado a `system.xsa`), `system-user.dtsi` instalado. `petalinux-build` → **4232/4232 tareas OK**; DTB con SD0 `okay`, QSPI, `reserved-memory/dma_buf@0x1c000000`. `package_boot.sh` → **`BOOT.BIN` 4.9 MB** (`Bootimage generated successfully`). Artefactos: `image.ub` 17 MB, `rootfs.tar.gz` 12 MB, `system.bit` 3.9 MB, `u-boot.bin` 945 KB, `zynq_fsbl.elf` 442 KB, `system.dtb` 20 KB. |
 | Arranque por SD, UART, LEDs, DMA 16/16 | **REQUIERE HARDWARE** | Placa conectada pero **el USB no enumera**: el host no ve `0403:6010`. Pendiente de resolver cable/puerto |
 
 > La ejecución de Vivado anterior a esta (la que figuraba en `docs/ESTADO.md`)
@@ -206,7 +206,9 @@ flujo es **XSA + plantilla `zynq`**:
   `PETALINUX_SETTINGS=/ruta/settings.sh`). Los scripts usan
   `/home/julian/settings.sh` por defecto.
 - El proyecto queda en `./arty_z7_20/` e incluye `images/linux/`.
-- Nivel: **SOLO GENERADO**; no se ejecutó PetaLinux 2022.2 para la Arty.
+- Nivel: **EJECUTADO** en la VM (PetaLinux 2022.2): proyecto `arty_z7_20`
+  creado desde el XSA, build completo (4232 tareas) y `BOOT.BIN` 4.9 MB.
+  Falta arrancar en la placa (REQUIERE HARDWARE).
 
 ### Fase 5 — Aplicación Linux (cross-compilación)
 
@@ -221,6 +223,12 @@ arm-linux-gnueabihf-gcc -O2 -Wall -Wextra \
 > **No compiles para la placa con `-DSIMULATED_HARDWARE`.** Esa macro sustituye
 > `/dev/mem` por memoria simulada y solo sirve para probar la lógica en el PC.
 > Para ejecutar en la Arty Z7-20, compila **sin** esa macro.
+
+**Estado: EJECUTADO en la VM** con el GCC 11.2.0 de Vitis
+(`~/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc`):
+`fsm_demo_arm` es un ELF 32-bit ARM EABI5 de 17 668 B, enlazado dinámico contra
+`ld-linux-armhf.so.3`, `-O2 -Wall -Wextra` **sin** `-DSIMULATED_HARDWARE`, 0
+avisos. Falta ejecutarlo en la placa.
 
 `sd_prepare.sh` copia `fsm_demo_arm` a `/home/root/` si existe. La app también
 puede compilarse en la propia placa con `gcc` (el rootfs de PetaLinux no siempre

@@ -16,5 +16,6 @@ abc.history
 
 # Host build binaries
 fsm_demo
+fsm_demo_arm
 test_transform
 /vitis/tests/test_algo

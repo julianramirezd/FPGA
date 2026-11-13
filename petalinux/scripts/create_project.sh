@@ -2,7 +2,7 @@
 # ==============================================================================
 # Script de creación de proyecto PetaLinux 2022.2
 # Target: Arty Z7-20 (Digilent, xc7z020clg400-1)
-# Nivel de verificación: SOLO GENERADO (Sigue la guía del estudiante; no probado con PetaLinux)
+# Nivel de verificación: EJECUTADO (PetaLinux 2022.2 real, VM; proyecto arty_z7_20 desde XSA)
 #
 # Uso recomendado (flujo XSA, el que se usa en este laboratorio):
 #   ./petalinux/scripts/create_project.sh ./hardware_wrapper.xsa [nombre_proyecto]
