@@ -233,35 +233,44 @@ WITH_DTSI=1 ./petalinux/scripts/create_project.sh ./hardware_wrapper.xsa arty_z7
 Para monitorear el build desde Fedora puedes usar `htop`, `tail -f` o
 `petalinux-build -v` dentro de `tmux`.
 
-## 7. Placa Arty Z7-20 (cuando llegue)
+## 7. Placa Arty Z7-20 (conectada por USB)
 
-La Arty Z7-20 expone **dos** canales USB-serie del FT2232H: uno para JTAG y otro
-para UART. Para el laboratorio, la consola de Linux es el canal UART a
-**115200 8N1**; prueba `/dev/ttyUSB0` y `/dev/ttyUSB1` si el primero no imprime.
-Para arrancar PetaLinux, el **jumper de boot mode debe estar en SD**.
+La Arty Z7-20 tiene **dos conectores micro-USB**. El que se usa en este
+laboratorio es el marcado **`PROG UART`** (J14): un FT2232H con **dos canales**,
+JTAG y UART, que el host identifica como **`0403:6010`**. El otro conector
+(`UART`, J13) solo saca un segundo puerto serie (`0403:6001`) y no da JTAG.
 
-El USB no se pasa por RDP ni VNC: se pasa a nivel de QEMU. En
-`vm/launch_vm.sh` hay líneas comentadas. Identifica el FTDI en Fedora:
+- La consola de Linux es el canal UART a **115200 8N1**. Prueba primero
+  `/dev/ttyUSB1`; si no imprime, `/dev/ttyUSB0`.
+- Para arrancar PetaLinux, el **jumper de boot mode debe estar en SD**.
+- La microSD **no** se expone como almacenamiento USB: el conector de la placa
+  solo transporta JTAG/UART. Para escribirla desde el PC hace falta un lector
+  de tarjetas USB, o bien arrancar Linux por JTAG y grabarla desde la propia
+  placa con `dd`.
 
-```bash
-lsusb | grep -i ftdi
-# Arty Z7-20: 0403:6010 (FT2232H, canales JTAG + UART)
-```
-
-Añade al array `QEMU`:
-
-```bash
-QEMU+=(-device usb-host,vendorid=0x0403,productid=0x6010)
-```
-
-Necesitas permiso del usuario sobre el dispositivo USB del host (regla udev o
-sesión con acceso a `/dev/bus/usb`). Después, dentro de la VM:
+El USB no se pasa por RDP ni VNC: se pasa a nivel de QEMU. `vm/launch_vm.sh`
+lo detecta y añade el passthrough automáticamente si `lsusb -d 0403:6010`
+encuentra la placa:
 
 ```bash
-ls /dev/ttyUSB*          # UART
-dmesg | tail             # verifica el FTDI
-sudo usermod -aG dialout "$USER"   # y vuelve a entrar
+lsusb -d 0403:6010        # en el host, ANTES de arrancar la VM
+# Bus 001 Device 012: ID 0403:6010 Future Technology Devices International, Ltd FT2232C/D/H Dual UART/FIFO IC
 ```
+
+Si aparece, apaga y relanza la VM. Si no aparece, revisa el cable (debe ser de
+datos, no solo carga), el puerto `PROG UART` y que la placa esté alimentada.
+Para desactivar el passthrough: `VM_USB_PASSTHROUGH=0 ./vm/launch_vm.sh`.
+
+Dentro de la VM, con la placa ya pasada:
+
+```bash
+ls /dev/ttyUSB*          # dos canales: JTAG + UART
+dmesg | tail             # verifica el FT2232H
+groups | grep dialout    # el usuario debe estar en dialout
+```
+
+Si el dispositivo aparece en el host pero QEMU no arranca, revisa los permisos
+sobre `/dev/bus/usb/...` (regla udev o ACL de la sesión gráfica).
 
 Decide un único dueño del cable: o lo usa la VM (Vivado Hardware Manager y
 UART dentro de la VM) o lo usa Fedora (`picocom`/OpenOCD). No lo uses en ambos

@@ -14,6 +14,7 @@
 #   VM_SSH_PORT=2222  puerto SSH en el host
 #   VM_RDP_PORT=3389  puerto RDP en el host
 #   VM_VNC_DISPLAY=1  display VNC (5900+N); vacío para desactivar
+#   VM_USB_PASSTHROUGH=0  no pasar la Arty (0403:6010) a la VM (def. auto)
 #
 # Uso:
 #   ./launch_vm.sh                 # arranca en segundo plano
@@ -126,9 +127,19 @@ if [ -n "$VNC_DISPLAY" ]; then
   QEMU+=(-vnc "127.0.0.1:${VNC_DISPLAY}")
 fi
 
-# USB passthrough para la Arty Z7-20 (descomenta cuando tengas la placa y
-# hayas dado permisos al usuario sobre el dispositivo FTDI en el host):
-#   QEMU+=(-device usb-host,vendorid=0x0403,productid=0x6010)  # FT2232H
+# USB passthrough para la Arty Z7-20: el conector "PROG UART" expone un
+# FT2232H (0403:6010) con dos canales (JTAG + UART). Se pasa automaticamente
+# solo si el dispositivo esta presente en el host. Desactivalo con
+# VM_USB_PASSTHROUGH=0 (util si otro proceso necesita el puerto serie).
+if [ "${VM_USB_PASSTHROUGH:-auto}" != "0" ]; then
+  if lsusb -d 0403:6010 >/dev/null 2>&1; then
+    echo "USB: passthrough Arty Z7-20 (FT2232H 0403:6010) habilitado."
+    # shellcheck disable=SC2054  # comas dentro de un unico argumento de QEMU
+    QEMU+=(-device usb-host,vendorid=0x0403,productid=0x6010)
+  else
+    echo "USB: Arty Z7-20 (0403:6010) no detectada en el host; sin passthrough."
+  fi
+fi
 
 if [ "$FOREGROUND" -eq 0 ]; then
   QEMU+=(-daemonize -D "$LOG")
