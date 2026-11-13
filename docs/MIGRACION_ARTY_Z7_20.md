@@ -22,25 +22,44 @@ Este documento responde a dos preguntas:
 | Compilación host de la app Linux (`gcc -O2 -Wall -Wextra`) | **EJECUTADO** | 0 warnings |
 | `dtc -@` de `mi_diseno.dts` y `test_reserved_memory.dts` | **EJECUTADO** | `.dtbo` / `.dtb` regenerados |
 | `bash -n` + `shellcheck` de `petalinux/scripts/*.sh` | **EJECUTADO** | 0 hallazgos |
-| Síntesis/bitstream/XSA de Vivado con la spec nueva | **SOLO GENERADO** | Los scripts están listos; **no se reejecutó Vivado tras la migración** |
+| **Vivado 2022.2 completo** (`build_bd.tcl`: BD + `validate_bd_design` + síntesis + implementación + bitstream + XSA) | **EJECUTADO** | **OK**. `validate_bd_design` sin errores; `write_bitstream completed successfully`; **WNS 2.719 ns, TNS 0.000, 0 endpoints incumplidos** (9297 endpoints); 5242/5242 nets enrutadas, 0 errores de ruteo. Utilización: 2414 LUT (4.54 %), 3444 FF (3.24 %), 4 BRAM (2.86 %), 0 DSP. `hardware_wrapper.xsa` 437 KB, `.bit` 3.9 MB |
+| XSA exportado (`hardware.hwh`) | **EJECUTADO** | `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, DDR `0x00000000–0x1FFFFFFF` |
 | PetaLinux (proyecto `arty_z7_20`, `BOOT.BIN`) | **SOLO GENERADO** | Flujo XSA escrito; no ejecutado para esta placa |
-| Arranque por SD, UART, LEDs, DMA 16/16 | **REQUIERE HARDWARE** | Pendiente de placa |
+| Arranque por SD, UART, LEDs, DMA 16/16 | **REQUIERE HARDWARE** | Placa conectada pero **el USB no enumera**: el host no ve `0403:6010`. Pendiente de resolver cable/puerto |
 
-> La evidencia de Vivado/PetaLinux que aparece en `docs/ESTADO.md` corresponde a
-> ejecuciones anteriores con el target PYNQ-Z2. **No se presenta como evidencia
-> de la Arty Z7-20**: para esta placa hay que repetir los pasos de las secciones
-> 4 y 5 con las herramientas AMD.
+> La ejecución de Vivado anterior a esta (la que figuraba en `docs/ESTADO.md`)
+> correspondía al target PYNQ-Z2. **La fila de arriba sí es evidencia de la Arty
+> Z7-20**: se obtuvo con `build_bd.tcl` regenerado desde `bd_spec.json`, board
+> file `digilentinc.com:arty-z7-20:part0:1.1` resuelto con el comodín `part0:*`.
+>
+> Correcciones de spec que hicieron falta para que el XSA quedara correcto:
+> los parámetros del PS7 eran `PCW_SDIO0_PERIPHERAL_ENABLE` /
+> `PCW_SDIO0_SDIO0_IO` (no existen; los correctos son `PCW_EN_SDIO0` +
+> `PCW_SD0_PERIPHERAL_ENABLE` / `PCW_SD0_SD0_IO`), la FIFO usaba `HAS_TLAST`
+> (el parámetro real es `Enable_TLAST`) y el árbol MIO no marcaba `SD 0` ni
+> `qspi0_*`. Sin esas correcciones **el bitstream se generaba igual**, pero el
+> XSA salía sin SD ni QSPI y PetaLinux habría arrancado sin tarjeta SD.
+>
+> Advertencias conocidas y benignas: 12 `CRITICAL WARNING: [Netlist 29-160]`
+> al aplicar el XDC que el propio PS7 genera (`drive`/`iostandard` sobre pines);
+> 6 warnings DRC de IP de Xilinx (`PDCN-1569`, `RTSTAT-10`, `REQP-181`) y 2
+> `WARNING: [BD 41-1629]` de segmentos esclavos excluidos del mapa de
+> direcciones. **0 errores** en todos los casos.
 
 ## 2. Qué se necesita
 
 ### 2.1 Hardware
 
 - Placa **Digilent Arty Z7-20** (Zynq-7020, `xc7z020clg400-1`).
-- Cable **micro-USB** (el conector `UART`/`JTAG` de la placa; Digilent lo marca
-  como `PROG UART`). Proporciona:
+- Cable **micro-USB de datos** en el conector marcado **`PROG UART`** (J14). Es
+  un FT2232H (`0403:6010`) con dos canales:
   - **JTAG** para programar/Depurar desde Vivado/Vitis.
   - **UART** a **115200 8N1** (`/dev/ttyUSB1` en Linux suele ser el canal UART).
-- **microSD** de 8 GB o más (se reparticiona: FAT32 512 MB + ext4).
+  - El otro conector micro-USB (`UART`, J13) es un FT232R (`0403:6001`) y **no**
+    da JTAG; no sirve para programar la FPGA.
+- **microSD** de 8 GB o más (se reparticiona: FAT32 512 MB + ext4). La placa
+  **no** expone la SD por USB: para escribirla desde el PC usa un **lector de
+  tarjetas USB**, o arranca Linux por JTAG y grábala desde la propia placa.
 - Fuente de 5 V (el USB puede alimentarla, pero para uso estable se recomienda
   la fuente de barril de 5 V).
 - **Jumper de boot mode** en posición **SD** para arrancar la imagen de PetaLinux.
@@ -56,7 +75,7 @@ Este documento responde a dos preguntas:
 | **Vivado ML** | 2022.2 | RTL, IP AXI-Lite, Block Design, bitstream y `.xsa` |
 | **Vitis** | 2022.2 | Plataforma, aplicaciones bare-metal y FreeRTOS |
 | **PetaLinux Tools** | 2022.2 | Kernel, rootfs, device tree, `BOOT.BIN` |
-| **Board files de Arty Z7-20** | `digilentinc.com:arty-z7-20:part0:1.0` | Preset de placa (opcional pero recomendado) |
+| **Board files de Arty Z7-20** | `digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`) | Preset de placa (opcional pero recomendado) |
 | Terminal serie | `picocom`, `minicom`, `screen` o equivalente | Consola de la placa a 115200 8N1 |
 | Driver USB-JTAG/UART de Digilent | Adecuado al FTDI de la placa | `lsusb` debe mostrar `0403:6010` (FT2232H) |
 
@@ -82,7 +101,7 @@ Después, en la consola Tcl de Vivado:
 
 ```tcl
 get_board_parts *arty-z7-20*
-# Debe listar: digilentinc.com:arty-z7-20:part0:1.0
+# Debe listar: digilentinc.com:arty-z7-20:part0:1.1 (la versión puede variar)
 ```
 
 Los scripts aplican el `board_part` **solo si está instalado** (`get_board_parts
@@ -93,7 +112,7 @@ de forma explícita en `vivado/spec/bd_spec.json`.
 
 | Elemento | Cambio |
 |---|---|
-| `vivado/spec/bd_spec.json` | `board_part` → `digilentinc.com:arty-z7-20:part0:1.0`; ventana DDR explícita `0x00000000–0x1FFFFFFF`; nombres de XDC/XSA y del proyecto |
+| `vivado/spec/bd_spec.json` | `board_part` → `digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`); ventana DDR explícita `0x00000000–0x1FFFFFFF`; nombres de XDC/XSA y del proyecto |
 | `vivado/constraints/pynq_c.xdc` | Renombrado a **`arty_z7_20_c.xdc`**; pines contrastados con `Arty-Z7-20-Master.xdc` |
 | `vivado/constraints/pynq_bd.xdc` | Renombrado a **`arty_z7_20_bd.xdc`** |
 | `vivado/scripts/*` | Target Arty, `board_part` opcional, verificación de identidad de placa |

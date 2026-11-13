@@ -22,9 +22,9 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 ## Fase 2 — Vitis + Vivado (Etapa 3 integrada)
 
 1. `python3 vivado/scripts/generate_bd_tcl.py` y `python3 vivado/scripts/verify_bd.py` (157/157, **[EJECUTADO]**).
-2. `vivado -mode batch -source vivado/scripts/build_bd.tcl` → BD completa (PS7 + interconnects + DMA + FIFO + broadcaster + IP + RTL externo), `validate_bd_design` OK; `write_hw_platform -fixed -include_bit` → `hardware_wrapper.xsa`. **[VIVADO] SOLO GENERADO**
+2. `vivado -mode batch -source vivado/scripts/build_bd.tcl` → BD completa (PS7 + interconnects + DMA + FIFO + broadcaster + IP + RTL externo), `validate_bd_design` OK; `write_hw_platform -fixed -include_bit` → `hardware_wrapper.xsa`. **[EJECUTADO]** — Vivado 2022.2 real: WNS 2.719 ns, 0 errores, XSA 437 KB (ver `docs/ESTADO.md`).
 3. Copiar el XSA a la raíz del repo y ejecutar `xsct vitis/scripts/create_platform.tcl` → plataforma standalone + freertos10_xilinx (heap ≥ 64 KB, tick 1000 Hz). **[VITIS] SOLO GENERADO**
-4. Crear/compilar `main_baremetal.elf` y `main_freertos.elf` en Vitis. **[VITIS] SOLO GENERADO** — **[PLACA]** prueba real pendiente.
+4. Automatizado: `xsct vitis/scripts/build_apps.tcl` → `main_baremetal.elf` y `main_freertos.elf`. **[VITIS] SOLO GENERADO** — **[PLACA]** prueba real pendiente.
 
 ## Fase 3 — PetaLinux (Linux embebido) desde XSA
 

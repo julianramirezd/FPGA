@@ -131,7 +131,7 @@ Comprobación en la consola Tcl de Vivado 2022.2:
 
 ```tcl
 get_board_parts *arty-z7-20*
-# Debe listar: digilentinc.com:arty-z7-20:part0:1.0
+# Debe listar: digilentinc.com:arty-z7-20:part0:1.1 (la versión puede variar)
 ```
 
 El VLNV se verificó en `/tmp/vivado-boards/new/board_files/arty-z7-20/A.0/board.xml`.
@@ -178,7 +178,7 @@ Los scripts del repo aplican el `board_part` solo si está instalado
 - [x] `wi_authentication_key` generada (AuthTokenGen, vía consola interactiva del usuario)
 - [x] Vivado + Vitis 2022.2 (§5) — **EJECUTADO** en VM (2026-11-11): Vitis instaló primero e incluye Vivado; `vitis -version`/`vivado -version` OK; `xsct` operativo con `xvfb-run`; creación de plataforma (standalone + freertos10_xilinx, tick 1000 Hz, heap ≥ 64 KB) correcta; apps `main_baremetal.elf` y `main_freertos.elf` compiladas con `xsct` (EXIT:0, 0 warnings). Hardware NO verificado aún.
 - [x] PetaLinux 2022.2 (§6) — **EJECUTADO (target anterior PYNQ-Z2)**: SDK instalado; proyecto `pynq_z2` creado desde `pynq_z1.bsp`; `petalinux-build` OK (6528 tareas, 0 errores; `images/linux/` completo); `petalinux-package --boot` OK → `BOOT.BIN`. **No corresponde a la Arty Z7-20.**
-- [x] Board files Digilent (§7) — **DISPONIBLES para Arty Z7-20** en `Digilent/vivado-boards` (`digilentinc.com:arty-z7-20:part0:1.0` verificado). Para PYNQ-Z2 no existían en 2022.2 (histórico, ver `docs/HALLAZGOS_GUIA.md` #12).
+- [x] Board files Digilent (§7) — **DISPONIBLES para Arty Z7-20** en `Digilent/vivado-boards` (`digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`) verificado). Para PYNQ-Z2 no existían en 2022.2 (histórico, ver `docs/HALLAZGOS_GUIA.md` #12).
 - [ ] **Reejecutar para Arty Z7-20** (migración 2026-11-13): `build_bd.tcl` → XSA, `create_platform.tcl` → plataforma/ELFs, `create_project.sh ./hardware_wrapper.xsa arty_z7_20` → `petalinux-build` → `BOOT.BIN`. **SOLO GENERADO** por ahora.
 - [ ] SD card / placa — **REQUIERE HARDWARE** (microSD, Arty Z7-20, UART). `sd_prepare.sh` sigue **solo generado** (por seguridad; requiere tu OK y dispositivo SD correcto).
 - [ ] Ejecutar `docs/CHECKLIST_ESTUDIANTE.md` Fases 1–7

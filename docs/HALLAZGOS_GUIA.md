@@ -72,7 +72,7 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ### 7. Pines del XDC verificados contra el XDC maestro oficial (Arty Z7-20)
 - **Descripción:** Las asignaciones de pines (sysclk H16, sw[0..1] M20/M19, led[0..3] R14/P14/N16/M14, btn D19/D20/L20/L19, tick L15) provienen originalmente del archivo del docente ("general .xdc for the PYNQ-Z1 board Rev. C").
-- **Análisis:** En la migración se contrastaron **todos** contra el XDC oficial de Digilent para la Arty Z7-20 (`Digilent/digilent-xdc` → `Arty-Z7-20-Master.xdc`, Rev.B): coinciden pin a pin. También se verificó la parte (`xc7z020clg400-1`) y la DDR3 (`MT41J256M16 RE-125`) en el board file `digilentinc.com:arty-z7-20:part0:1.0` (`new/board_files/arty-z7-20/A.0/board.xml`).
+- **Análisis:** En la migración se contrastaron **todos** contra el XDC oficial de Digilent para la Arty Z7-20 (`Digilent/digilent-xdc` → `Arty-Z7-20-Master.xdc`, Rev.B): coinciden pin a pin. También se verificó la parte (`xc7z020clg400-1`) y la DDR3 (`MT41J256M16 RE-125`) en el board file `digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`), archivo `new/board_files/arty-z7-20/A.0/board.xml`.
 - **Resolución:** Pines **verificados documentalmente** (nivel EJECUTADO para la comprobación contra el XDC oficial). Queda pendiente la validación eléctrica en placa (**REQUIERE HARDWARE**). Ver hallazgo #14.
 
 ---
@@ -129,7 +129,7 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ### 14. Migración PYNQ-Z2 → Arty Z7-20: misma parte, mismos pines
 - **Descripción:** El nuevo target es la **Digilent Arty Z7-20**. Se quería saber si el diseño (RTL, IP, BD, apps) seguía siendo válido sin cambios.
-- **Análisis:** La Arty Z7-20 usa exactamente el mismo SoC (`xc7z020clg400-1`) y la misma DDR3 (`MT41J256M16 RE-125`, 16 bits, 525 MHz) que la PYNQ-Z2. Se contrastaron los pines del laboratorio contra `Digilent/digilent-xdc` → `Arty-Z7-20-Master.xdc` (Rev.B): sysclk H16, sw M20/M19, btn D19/D20/L20/L19, led R14/P14/N16/M14 y tick L15 son **idénticos**. El board file de Digilent (`digilentinc.com:arty-z7-20:part0:1.0`) confirma parte y memoria.
+- **Análisis:** La Arty Z7-20 usa exactamente el mismo SoC (`xc7z020clg400-1`) y la misma DDR3 (`MT41J256M16 RE-125`, 16 bits, 525 MHz) que la PYNQ-Z2. Se contrastaron los pines del laboratorio contra `Digilent/digilent-xdc` → `Arty-Z7-20-Master.xdc` (Rev.B): sysclk H16, sw M20/M19, btn D19/D20/L20/L19, led R14/P14/N16/M14 y tick L15 son **idénticos**. El board file de Digilent (`digilentinc.com:arty-z7-20:part0:1.1`, con el comodín `part0:*` en los scripts) confirma parte y memoria.
 - **Resolución:** No se modificó ni el RTL ni la arquitectura del BD. Se cambiaron target/board_part, nombres de XDC, flujo PetaLinux, overlays y documentación. `verify_bd.py` incluye ahora una sección 0 de identidad de placa y pasa **157/157** (EJECUTADO). La síntesis/bitstream/XSA para Arty queda **SOLO GENERADO** hasta reejecutar Vivado.
 
 ---

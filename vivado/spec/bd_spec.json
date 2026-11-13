@@ -1,7 +1,7 @@
 {
   "design_name": "hardware",
   "target_part": "xc7z020clg400-1",
-  "board_part": "digilentinc.com:arty-z7-20:part0:1.0",
+  "board_part": "digilentinc.com:arty-z7-20:part0:*",
   "ip_repo_paths": [
     "./vivado/ip_repo"
   ],
@@ -68,8 +68,8 @@
         "TDATA_NUM_BYTES": "4",
         "TUSER_WIDTH": "0",
         "Input_Depth_axis": "16",
-        "HAS_TLAST": "true",
-        "HAS_TKEEP": "true"
+        "HAS_TKEEP": "true",
+        "Enable_TLAST": "true"
       }
     },
     "fifo_generator_1": {
@@ -80,8 +80,8 @@
         "TDATA_NUM_BYTES": "4",
         "TUSER_WIDTH": "0",
         "Input_Depth_axis": "16",
-        "HAS_TLAST": "true",
-        "HAS_TKEEP": "true"
+        "HAS_TKEEP": "true",
+        "Enable_TLAST": "true"
       }
     },
     "axis_broadcaster_0": {
@@ -315,11 +315,15 @@
       "1"
     ],
     [
-      "PCW_SDIO0_PERIPHERAL_ENABLE",
+      "PCW_EN_SDIO0",
       "1"
     ],
     [
-      "PCW_SDIO0_SDIO0_IO",
+      "PCW_SD0_PERIPHERAL_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_SD0_SD0_IO",
       "MIO 40 .. 45"
     ],
     [
@@ -347,6 +351,58 @@
       "MIO 47"
     ],
     [
+      "PCW_QSPI_PERIPHERAL_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_QSPI_QSPI_IO",
+      "MIO 1 .. 6"
+    ],
+    [
+      "PCW_QSPI_GRP_SINGLE_SS_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_QSPI_GRP_SINGLE_SS_IO",
+      "MIO 1 .. 6"
+    ],
+    [
+      "PCW_QSPI_GRP_FBCLK_ENABLE",
+      "1"
+    ],
+    [
+      "PCW_QSPI_GRP_FBCLK_IO",
+      "MIO 8"
+    ],
+    [
+      "PCW_QSPI_PERIPHERAL_FREQMHZ",
+      "200"
+    ],
+    [
+      "PCW_QSPI_PERIPHERAL_DIVISOR0",
+      "5"
+    ],
+    [
+      "PCW_QSPI_INTERNAL_HIGHADDRESS",
+      "0xFCFFFFFF"
+    ],
+    [
+      "PCW_EN_QSPI",
+      "1"
+    ],
+    [
+      "PCW_EN_UART0",
+      "1"
+    ],
+    [
+      "PCW_EN_GPIO",
+      "1"
+    ],
+    [
+      "PCW_EN_DDR",
+      "1"
+    ],
+    [
       "PCW_GPIO_MIO_GPIO_ENABLE",
       "1"
     ],
@@ -372,11 +428,11 @@
     ],
     [
       "PCW_MIO_TREE_PERIPHERALS",
-      "GPIO#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#GPIO#Quad SPI Flash#ENET Reset#GPIO#GPIO#GPIO#GPIO#UART 0#UART 0#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO"
+      "GPIO#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#Quad SPI Flash#GPIO#Quad SPI Flash#GPIO#GPIO#GPIO#GPIO#GPIO#UART 0#UART 0#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO#SD 0#SD 0#SD 0#SD 0#SD 0#SD 0#GPIO#SD 0#GPIO#GPIO#GPIO#GPIO#GPIO#GPIO"
     ],
     [
       "PCW_MIO_TREE_SIGNALS",
-      "gpio[0]#qspi0_ss_b#qspi0_io[0]#qspi0_io[1]#qspi0_io[2]#qspi0_io[3]/HOLD_B#qspi0_sclk#gpio[7]#qspi_fbclk#qspi_fbclk#gpio[10]#gpio[11]#gpio[12]#gpio[13]#rx#tx#tx_gpio0#tx_clk#txd[0]#txd[1]#txd[2]#txd[3]#tx_ctl#rx_clk#rxd[0]#rxd[1]#rxd[2]#rxd[3]#rx_ctl#gpio[28]#gpio[29]#gpio[30]#gpio[31]#gpio[32]#gpio[33]#gpio[34]#gpio[35]#gpio[36]#gpio[37]#gpio[38]#gpio[39]#clk#cmd#data[0]#data[1]#data[2]#data[3]#gpio[46]#gpio[47]#gpio[48]#gpio[49]#gpio[50]#gpio[51]#gpio[52]#gpio[53]"
+      "gpio[0]#qspi0_ss_b#qspi0_io[0]#qspi0_io[1]#qspi0_io[2]#qspi0_io[3]/HOLD_B#qspi0_sclk#gpio[7]#qspi_fbclk#gpio[9]#gpio[10]#gpio[11]#gpio[12]#gpio[13]#rx#tx#gpio[16]#gpio[17]#gpio[18]#gpio[19]#gpio[20]#gpio[21]#gpio[22]#gpio[23]#gpio[24]#gpio[25]#gpio[26]#gpio[27]#gpio[28]#gpio[29]#gpio[30]#gpio[31]#gpio[32]#gpio[33]#gpio[34]#gpio[35]#gpio[36]#gpio[37]#gpio[38]#gpio[39]#clk#cmd#data[0]#data[1]#data[2]#data[3]#gpio[46]#cd#gpio[48]#gpio[49]#gpio[50]#gpio[51]#gpio[52]#gpio[53]"
     ],
     [
       "PCW_UIPARAM_DDR_ENABLE",

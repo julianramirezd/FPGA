@@ -7,9 +7,11 @@
 
 > **Migración (13-11-2026):** el target del repositorio es ahora la **Arty Z7-20**
 > (`xc7z020clg400-1`, misma DDR3 y mismos pines que la PYNQ-Z2). El RTL y la
-> arquitectura del BD no cambiaron. La evidencia de Vivado/Vitis/PetaLinux que
-> figura más abajo se obtuvo **antes** de la migración (target PYNQ-Z2); para la
-> Arty Z7-20 debe repetirse. Ver [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
+> arquitectura del BD no cambiaron. La evidencia de Vitis/PetaLinux que figura
+> más abajo se obtuvo **antes** de la migración (target PYNQ-Z2); para la Arty
+> Z7-20 debe repetirse. La evidencia de Vivado sí es de la Arty (ver
+> «Migración a Arty Z7-20» al final). Ver
+> [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 > Nota metodológica (VHDL/GHDL): las fuentes están en estilo VHDL-93 con solo `std_logic_1164` y `numeric_std` (como exige la guía para Vivado). GHDL 6.0.0 no une implícitamente los componentes del template de Vivado en el modo `--std=93`; por eso las simulaciones se ejecutaron con `--std=08` (mismas bibliotecas, mismo código fuente). En Vivado la unión por nombre de componente (default binding) sí funciona. No se afirma que el flujo GHDL sea equivalente al de Vivado.
 
@@ -25,11 +27,12 @@
 | `vivado/tb/tb_integration.vhd` + modelos FIFO/broadcaster | EJECUTADO | Pasa (cadena fifo→broadcaster→transform→fsm, 16 palabras). Etiqueta: **modelo, no IP de Xilinx**. |
 | `vivado/tb/waves/*.vcd` | EJECUTADO | Regenerados en esta sesión. |
 | `yosys + ghdl (synth_xilinx)` chequeo opcional | NO EJECUTADO | Plugin `ghdl.so` ausente en yosys 0.67; no existe paquete Fedora que lo provea (verificado con `dnf search ghdl/yosys`). Etiquetado como **omitido**, no como pasado. |
-| `vivado/constraints/arty_z7_20_c.xdc` / `arty_z7_20_bd.xdc` | **Pines EJECUTADO (verificación documental)** · Vivado: SOLO GENERADO | XDC migrado a la Arty Z7-20. **Todos** los pines usados (sysclk H16, sw M20/M19, btn D19/D20/L20/L19, led R14/P14/N16/M14, tick L15) y la parte `xc7z020clg400-1` se contrastaron con el XDC oficial `Digilent/digilent-xdc → Arty-Z7-20-Master.xdc`; el board file `digilentinc.com:arty-z7-20:part0:1.0` confirma la DDR3 `MT41J256M16 RE-125`. Ver `docs/HALLAZGOS_GUIA.md` #14. |
+| `vivado/constraints/arty_z7_20_c.xdc` / `arty_z7_20_bd.xdc` | **Pines EJECUTADO (verificación documental)** · Vivado: SOLO GENERADO | XDC migrado a la Arty Z7-20. **Todos** los pines usados (sysclk H16, sw M20/M19, btn D19/D20/L20/L19, led R14/P14/N16/M14, tick L15) y la parte `xc7z020clg400-1` se contrastaron con el XDC oficial `Digilent/digilent-xdc → Arty-Z7-20-Master.xdc`; el board file `digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`) confirma la DDR3 `MT41J256M16 RE-125`. Ver `docs/HALLAZGOS_GUIA.md` #14. |
 | `vivado/scripts/etapa1.tcl` (check_syntax, síntesis, bitstream) | SOLO GENERADO | Sigue la guía; no ejecutado (sin Vivado). |
 | `vivado/ip_repo/RegisterControl_leds_1_0/**` (IP a mano, imitando template Vivado) | VHDL/TB: EJECUTADO · empaquetado: SOLO GENERADO | El RTL pasa simulación GHDL; `package_ip.tcl` y el empaquetado IP (xilinx.com:user:RegisterControl_leds:1.0) no se ejecutaron. |
 | `vivado/spec/bd_spec.json` | EJECUTADO | Datos estructurados (parámetros/conexiones/direcciones 0x43C00000 / 0x40400000 / 0x40410000). |
-| `vivado/scripts/build_bd.tcl` (generado por `generate_bd_tcl.py`) | SOLO GENERADO | Generado desde la spec; no validado por Vivado. |
+| `vivado/scripts/build_bd.tcl` (generado por `generate_bd_tcl.py`) | **EJECUTADO** | Corrido en la VM con Vivado 2022.2 (board `part0:1.1`): `validate_bd_design` OK, síntesis + implementación + bitstream OK, **WNS 2.719 ns / TNS 0.000 / 0 endpoints incumplidos**, 5242/5242 nets enrutadas, 0 errores. Utilización: 2414 LUT (4.54 %), 3444 FF (3.24 %), 4 BRAM. Exporta `hardware_wrapper.xsa` (437 KB) y `.bit` (3.9 MB). Log: `build_bd.log` y `...runs/impl_1/runme.log`. |
+| `hardware_wrapper.xsa` / `hardware.hwh` (Arty Z7-20) | **EJECUTADO** | Inspeccionado el `.hwh` del XSA: `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, `PCW_QSPI_PERIPHERAL_ENABLE=1`, DDR `0x00000000–0x1FFFFFFF`. |
 | `vivado/scripts/verify_bd.py` | EJECUTADO | **157/157 comprobaciones PASS** (identidad de placa, celdas, parámetros del PS7, interfaces, nets discretas, direcciones, reloj/reset). Valida fidelidad a la spec, no aceptación de Vivado. |
 | `vivado/scripts/package_ip.tcl` | SOLO GENERADO | No ejecutado. |
 
@@ -92,21 +95,29 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
 ## Migración a Arty Z7-20 (13-11-2026)
 
 - Cambios aplicados: XDC renombrados y verificados contra el XDC oficial de
-  Digilent; `board_part` `digilentinc.com:arty-z7-20:part0:1.0`; ventana DDR
+  Digilent; `board_part` `digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`); ventana DDR
   explícita `0x00000000–0x1FFFFFFF`; PetaLinux por XSA; overlay con
   `compatible = "digilent,arty-z7-20"`.
 - `verify_bd.py`: **157/157 PASS (EJECUTADO)**; GHDL 5/5; `bit2bin` PASS;
   host C 0 warnings; `dtc` OK; `bash -n`/`shellcheck` de scripts PetaLinux OK.
-- **Pendiente**: repetir Vivado → XSA, Vitis → ELF, PetaLinux → `BOOT.BIN`,
+- **Vivado 2022.2 real (EJECUTADO)**: BD validado, síntesis, implementación,
+  bitstream y XSA para `xc7z020clg400-1` con board `part0:1.1`. WNS 2.719 ns,
+  TNS 0.000, 0 endpoints incumplidos; 0 errores de ruteo; XSA 437 KB.
+- Correcciones de spec necesarias para un XSA correcto: `PCW_EN_SDIO0` +
+  `PCW_SD0_PERIPHERAL_ENABLE` / `PCW_SD0_SD0_IO` (los antiguos
+  `PCW_SDIO0_*` no existen en el IP), `Enable_TLAST` en las FIFO (no
+  `HAS_TLAST`) y árbol MIO con `SD 0` / `qspi0_*`.
+- **Pendiente**: Vitis → ELF con el XSA nuevo, PetaLinux → `BOOT.BIN`,
   preparar SD y probar en placa. Detalle y comandos:
   [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 ## No disponible / no ejecutado (lo único que falta)
 
 - **Placa Arty Z7-20**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
-- **Reejecutar Vivado** con la spec nueva (`build_bd.tcl`) y regenerar el
-  `hardware_wrapper.xsa` para la Arty Z7-20 — **SOLO GENERADO**.
-- **Reejecutar Vitis** (`create_platform.tcl` + apps) con ese XSA — **SOLO GENERADO**.
+  El host **no enumera** el FT2232H (`0403:6010`): placa alimentada (PGOOD)
+  pero sin USB. Falta probar otro cable de datos / otro puerto del portátil.
+- **Reejecutar Vitis** (`create_platform.tcl` + `vitis/scripts/build_apps.tcl`)
+  con el XSA de la Arty ya generado — **SOLO GENERADO** (siguiente paso).
 - **Reejecutar PetaLinux** con el XSA (`arty_z7_20`) y empaquetar `BOOT.BIN` — **SOLO GENERADO**.
 - **Boot real en placa con la imagen empaquetada** (BOOT.BIN aún no generado para Arty).
 - **Preparar SD** (`sd_prepare.sh /dev/sdX ./arty_z7_20` — solo con autorización y dispositivo correcto).

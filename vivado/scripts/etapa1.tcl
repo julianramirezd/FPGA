@@ -8,12 +8,16 @@
 set proj_name "lab_fsm_etapa1"
 set proj_dir  "./vivado/build_etapa1"
 set part_name "xc7z020clg400-1"
-set board_part "digilentinc.com:arty-z7-20:part0:1.0"
+set board_part "digilentinc.com:arty-z7-20:part0:*"
 
 puts "==> [ETAPA 1] Creando proyecto RTL para Arty Z7-20 ($part_name)..."
 create_project -force $proj_name $proj_dir -part $part_name
 # El board_part es opcional: el RTL y el XDC no dependen de los board files.
-if {[llength [get_board_parts -quiet $board_part]] > 0} {
+# El comodin resuelve la version instalada (1.1 en Digilent/vivado-boards actual).
+set board_part_matches [get_board_parts -quiet $board_part]
+if {[llength $board_part_matches] > 0} {
+    set board_part [lindex $board_part_matches end]
+    puts "==> [ETAPA 1] board_part aplicado: $board_part"
     set_property board_part $board_part [current_project]
 } else {
     puts "AVISO: board_part '$board_part' no instalado; se continua solo con la parte $part_name."
