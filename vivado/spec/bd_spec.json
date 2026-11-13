@@ -1,7 +1,7 @@
 {
   "design_name": "hardware",
   "target_part": "xc7z020clg400-1",
-  "board_part": "www.digilentinc.com:pynq-z2:part0:1.0",
+  "board_part": "digilentinc.com:arty-z7-20:part0:1.0",
   "ip_repo_paths": [
     "./vivado/ip_repo"
   ],
@@ -557,6 +557,19 @@
     [
       "PCW_UIPARAM_DDR_USE_INTERNAL_VREF",
       "0"
+    ],
+    [
+      "PCW_DDR_RAM_BASEADDR",
+      "0x00000000"
+    ],
+    [
+      "PCW_DDR_RAM_HIGHADDR",
+      "0x1FFFFFFF"
     ]
-  ]
+  ],
+  "board_display_name": "Arty Z7-20",
+  "project_name": "lab_fsm_hardware",
+  "project_dir": "./vivado/build_hardware",
+  "constraints_file": "./vivado/constraints/arty_z7_20_bd.xdc",
+  "xsa_file": "hardware_wrapper.xsa"
 }

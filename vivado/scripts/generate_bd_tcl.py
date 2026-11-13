@@ -21,14 +21,21 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append("# Ejecutar en Vivado Tcl: vivado -mode batch -source vivado/scripts/build_bd.tcl")
     lines.append("# ==============================================================================\n")
 
-    lines.append("set proj_name \"lab_fsm_hardware\"")
-    lines.append("set proj_dir  \"./vivado/build_hardware\"")
+    board_display = spec.get("board_display_name", "Arty Z7-20")
+    lines.append(f"set proj_name \"{spec.get('project_name', 'lab_fsm_hardware')}\"")
+    lines.append(f"set proj_dir  \"{spec.get('project_dir', './vivado/build_hardware')}\"")
     lines.append(f"set part_name \"{spec.get('target_part', 'xc7z020clg400-1')}\"")
-    lines.append(f"set board_part \"{spec.get('board_part', 'www.digilentinc.com:pynq-z2:part0:1.0')}\"\n")
+    lines.append(f"set board_part \"{spec.get('board_part', 'digilentinc.com:arty-z7-20:part0:1.0')}\"\n")
 
-    lines.append("puts \"==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z2...\"")
+    lines.append(f"puts \"==> ETAPA 3: Creando proyecto $proj_name para {board_display}...\"")
     lines.append("create_project -force $proj_name $proj_dir -part $part_name")
-    lines.append("catch { set_property board_part $board_part [current_project] }")
+    lines.append("# El board_part solo se aplica si los board files de Digilent estan instalados.")
+    lines.append("# El PS7 se configura explicitamente mas abajo, asi que el diseno no depende de ellos.")
+    lines.append("if {[llength [get_board_parts -quiet $board_part]] > 0} {")
+    lines.append("    set_property board_part $board_part [current_project]")
+    lines.append("} else {")
+    lines.append(f"    puts \"AVISO: board_part '$board_part' no instalado; se continua solo con la parte $part_name.\"")
+    lines.append("}")
     lines.append("set_property target_language VHDL [current_project]\n")
 
     lines.append("# Configurar repositorio de IPs propios")
@@ -45,7 +52,7 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append("update_compile_order -fileset sources_1\n")
 
     lines.append("# Añadir restricciones XDC para etapa 3 (Block Design)")
-    lines.append("add_files -fileset constrs_1 -norecurse ./vivado/constraints/pynq_bd.xdc\n")
+    lines.append(f"add_files -fileset constrs_1 -norecurse {spec.get('constraints_file', './vivado/constraints/arty_z7_20_bd.xdc')}\n")
 
     lines.append(f"# Crear Block Design '{spec['design_name']}'")
     lines.append(f"create_bd_design \"{spec['design_name']}\"")
@@ -57,11 +64,12 @@ def generate_tcl(spec_path, output_tcl_path):
             lines.append(f"puts \"==> Creando celda IP {block_name} ({block_info['vlnv']})...\"")
             lines.append(f"create_bd_cell -type ip -vlnv {block_info['vlnv']} {block_name}")
             if block_name == "processing_system7_0":
-                # Configuración explícita del PS7 (orden validado en Vivado 2022.2):
-                # no hay board files de pynq-z2 disponibles; se reproduce la configuración
-                # equivalente al preset extraída del pynq_z1.bsp (system.xsa del docente).
-                # La configuración PS7 es válida para PYNQ-Z1 y PYNQ-Z2 (mismo SoC xc7z020,
-                # mismo DDR3 MT41J256M16 RE-125, mismo MIO/UART0/SD0/QSPI).
+                # Configuración explícita del PS7 (orden validado en Vivado 2022.2).
+                # La Arty Z7-20 usa el mismo SoC xc7z020clg400-1 que la PYNQ-Z2, el
+                # mismo DDR3 MT41J256M16 RE-125 y el mismo UART0 en MIO 14/15, por lo
+                # que la configuración del laboratorio es directamente portable.
+                # Se fija la ventana de DDR en 0x00000000-0x1FFFFFFF para que un
+                # board preset de Arty no desplace el mapa de direcciones.
                 for k, v in spec.get("ps_parameters", []):
                     lines.append(f"set_property CONFIG.{k} {{{v}}} [get_bd_cells processing_system7_0]")
                 lines.append("make_bd_pins_external [get_bd_pins processing_system7_0/DDR]")
@@ -161,8 +169,8 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append(f"connect_bd_net [get_bd_pins {spec['reset']['peripheral_aresetn']}] {rst_pins_str}\n")
 
     lines.append("# 6. Asignación del Mapa de Direcciones (Address Editor)")
-    lines.append("#    Con esta configuración del PS7 (sin board files de pynq-z2), el asignador")
-    lines.append("#    de Vivado coloca los periféricos exactamente en los rangos de la guía")
+    lines.append("#    Con esta configuración del PS7, el asignador de Vivado coloca los")
+    lines.append("#    periféricos exactamente en los rangos de la guía")
     lines.append("#    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):")
     lines.append("#    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),")
     lines.append("#    0x40400000 DMA reception (64K), 0x40410000 DMA transmission (64K).")
@@ -185,9 +193,10 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append("launch_runs impl_1 -to_step write_bitstream -jobs 4")
     lines.append("wait_on_run impl_1\n")
 
-    lines.append("# 10. Exportar Plataforma de Hardware (hardware_wrapper.xsa)")
-    lines.append("puts \"==> ETAPA 3: Exportando hardware_wrapper.xsa con bitstream incluido...\"")
-    lines.append("write_hw_platform -fixed -include_bit -force -file hardware_wrapper.xsa")
+    xsa_file = spec.get("xsa_file", "hardware_wrapper.xsa")
+    lines.append(f"# 10. Exportar Plataforma de Hardware ({xsa_file})")
+    lines.append(f"puts \"==> ETAPA 3: Exportando {xsa_file} con bitstream incluido...\"")
+    lines.append(f"write_hw_platform -fixed -include_bit -force -file {xsa_file}")
     lines.append("puts \"==> ETAPA 3: Block design y hardware_wrapper.xsa completados exitosamente.\"\n")
 
     with open(output_tcl_path, 'w', encoding='utf-8') as f:

@@ -7,11 +7,17 @@
 set proj_name "lab_fsm_hardware"
 set proj_dir  "./vivado/build_hardware"
 set part_name "xc7z020clg400-1"
-set board_part "www.digilentinc.com:pynq-z2:part0:1.0"
+set board_part "digilentinc.com:arty-z7-20:part0:1.0"
 
-puts "==> ETAPA 3: Creando proyecto $proj_name para PYNQ-Z2..."
+puts "==> ETAPA 3: Creando proyecto $proj_name para Arty Z7-20..."
 create_project -force $proj_name $proj_dir -part $part_name
-catch { set_property board_part $board_part [current_project] }
+# El board_part solo se aplica si los board files de Digilent estan instalados.
+# El PS7 se configura explicitamente mas abajo, asi que el diseno no depende de ellos.
+if {[llength [get_board_parts -quiet $board_part]] > 0} {
+    set_property board_part $board_part [current_project]
+} else {
+    puts "AVISO: board_part '$board_part' no instalado; se continua solo con la parte $part_name."
+}
 set_property target_language VHDL [current_project]
 
 # Configurar repositorio de IPs propios
@@ -27,7 +33,7 @@ add_files -norecurse {
 update_compile_order -fileset sources_1
 
 # Añadir restricciones XDC para etapa 3 (Block Design)
-add_files -fileset constrs_1 -norecurse ./vivado/constraints/pynq_bd.xdc
+add_files -fileset constrs_1 -norecurse ./vivado/constraints/arty_z7_20_bd.xdc
 
 # Crear Block Design 'hardware'
 create_bd_design "hardware"
@@ -118,6 +124,8 @@ set_property CONFIG.PCW_UIPARAM_DDR_DQ_1_LENGTH_MM {18} [get_bd_cells processing
 set_property CONFIG.PCW_UIPARAM_DDR_ADV_ENABLE {0} [get_bd_cells processing_system7_0]
 set_property CONFIG.PCW_UIPARAM_DDR_CLOCK_STOP_EN {0} [get_bd_cells processing_system7_0]
 set_property CONFIG.PCW_UIPARAM_DDR_USE_INTERNAL_VREF {0} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_DDR_RAM_BASEADDR {0x00000000} [get_bd_cells processing_system7_0]
+set_property CONFIG.PCW_DDR_RAM_HIGHADDR {0x1FFFFFFF} [get_bd_cells processing_system7_0]
 make_bd_pins_external [get_bd_pins processing_system7_0/DDR]
 make_bd_pins_external [get_bd_pins processing_system7_0/FIXED_IO]
 
@@ -204,8 +212,8 @@ connect_bd_net [get_bd_pins rst_ps7_0_100M/interconnect_aresetn] [get_bd_pins ps
 connect_bd_net [get_bd_pins rst_ps7_0_100M/peripheral_aresetn] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/M02_ARESETN] [get_bd_pins axi_mem_intercon/S00_ARESETN] [get_bd_pins axi_mem_intercon/S01_ARESETN] [get_bd_pins axi_mem_intercon/M00_ARESETN] [get_bd_pins RegisterControl_leds_0/s00_axi_aresetn] [get_bd_pins axi_dma_reception/axi_resetn] [get_bd_pins axi_dma_transmission/axi_resetn] [get_bd_pins fifo_generator_0/s_aresetn] [get_bd_pins axis_broadcaster_0/aresetn] [get_bd_pins stream_transform_0/aresetn] [get_bd_pins fifo_generator_1/s_aresetn] [get_bd_pins fsm_controller_0/rst] [get_bd_pins tick_generator_0/rst]
 
 # 6. Asignación del Mapa de Direcciones (Address Editor)
-#    Con esta configuración del PS7 (sin board files de pynq-z2), el asignador
-#    de Vivado coloca los periféricos exactamente en los rangos de la guía
+#    Con esta configuración del PS7, el asignador de Vivado coloca los
+#    periféricos exactamente en los rangos de la guía
 #    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):
 #    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),
 #    0x40400000 DMA reception (64K), 0x40410000 DMA transmission (64K).

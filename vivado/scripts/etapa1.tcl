@@ -1,5 +1,6 @@
 # ==============================================================================
 # Script de automatización para Vivado 2022.2 - Etapa 1: RTL Puro
+# Target: Arty Z7-20 (Digilent) - part xc7z020clg400-1
 # Nivel de verificación: SOLO GENERADO (Sigue la guía del laboratorio; no probado en Vivado)
 # Ejecutar en Vivado Tcl: vivado -mode batch -source vivado/scripts/etapa1.tcl
 # ==============================================================================
@@ -7,9 +8,16 @@
 set proj_name "lab_fsm_etapa1"
 set proj_dir  "./vivado/build_etapa1"
 set part_name "xc7z020clg400-1"
+set board_part "digilentinc.com:arty-z7-20:part0:1.0"
 
-puts "==> [ETAPA 1] Creando proyecto RTL para PYNQ-Z2 ($part_name)..."
+puts "==> [ETAPA 1] Creando proyecto RTL para Arty Z7-20 ($part_name)..."
 create_project -force $proj_name $proj_dir -part $part_name
+# El board_part es opcional: el RTL y el XDC no dependen de los board files.
+if {[llength [get_board_parts -quiet $board_part]] > 0} {
+    set_property board_part $board_part [current_project]
+} else {
+    puts "AVISO: board_part '$board_part' no instalado; se continua solo con la parte $part_name."
+}
 
 # Configurar lenguaje de destino y simulador
 set_property target_language VHDL [current_project]
@@ -24,8 +32,8 @@ add_files -norecurse {
 }
 
 # Añadir archivo de restricciones XDC
-puts "==> [ETAPA 1] Añadiendo archivo de restricciones pynq_c.xdc..."
-add_files -fileset constrs_1 -norecurse ./vivado/constraints/pynq_c.xdc
+puts "==> [ETAPA 1] Añadiendo archivo de restricciones arty_z7_20_c.xdc..."
+add_files -fileset constrs_1 -norecurse ./vivado/constraints/arty_z7_20_c.xdc
 
 # Definir top_leds como módulo superior
 set_property top top_leds [current_fileset]

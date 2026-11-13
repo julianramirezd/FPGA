@@ -6,12 +6,13 @@ Lee vivado/scripts/build_bd.tcl y lo compara rigurosamente contra vivado/spec/bd
 Verifica:
 1. Existencia y VLNV/módulo de cada celda.
 2. Parámetros de cada bloque (DMAs, FIFOs, Broadcaster, Interconnects, Tick Generator).
-2.1 Configuración completa del PS7 (orden validado en Vivado 2022.2; pynq-z2 sin board files).
+2.1 Configuración completa del PS7 (orden validado en Vivado 2022.2; Arty Z7-20).
 2.2 Puertos FIXED_IO y DDR externos.
 3. Conexiones de interfaces AXI y AXI-Stream.
 4. Conexiones de señales discretas (mode, val, tick, led).
 5. Asignación automática del mapa de direcciones (assign_bd_address; placement verificado en Vivado).
 6. Conectividad completa del reloj (FCLK_CLK0 100 MHz) y del reset (peripheral_aresetn).
+7. Identidad de placa: board_part, part, XDC y nombre del .xsa exportado.
 
 Nivel de verificación: EJECUTADO
 """
@@ -32,6 +33,45 @@ def verify_bd(spec_path, tcl_path):
     errors = []
     warnings = []
     checks_passed = 0
+
+    # 0. Identidad de placa (target, board_part, XDC y XSA)
+    print("\n--- 0. Verificación de Identidad de Placa ---")
+    part = spec.get("target_part")
+    if part and (re.search(rf'-part\s+{re.escape(part)}', tcl_content)
+                 or re.search(rf'set\s+part_name\s+"{re.escape(part)}"', tcl_content)):
+        checks_passed += 1
+        print(f"  [PASS] Parte FPGA '{part}' presente en create_project.")
+    else:
+        errors.append(f"Parte FPGA ausente o incorrecta en create_project: {part}")
+
+    board_part = spec.get("board_part")
+    if board_part:
+        if re.search(rf'set\s+board_part\s+"{re.escape(board_part)}"', tcl_content):
+            checks_passed += 1
+            print(f"  [PASS] board_part '{board_part}' definido.")
+        else:
+            errors.append(f"board_part incorrecto o ausente: {board_part}")
+
+    constraints_file = spec.get("constraints_file")
+    if constraints_file:
+        if re.search(rf"add_files\s+-fileset\s+constrs_1\s+-norecurse\s+{re.escape(constraints_file)}", tcl_content):
+            checks_passed += 1
+            print(f"  [PASS] XDC '{constraints_file}' añadido al fileset de restricciones.")
+        else:
+            errors.append(f"XDC incorrecto o ausente: {constraints_file}")
+
+    xsa_file = spec.get("xsa_file", "hardware_wrapper.xsa")
+    if re.search(rf"write_hw_platform\s+.*-file\s+{re.escape(xsa_file)}", tcl_content):
+        checks_passed += 1
+        print(f"  [PASS] Exportación de '{xsa_file}' presente.")
+    else:
+        errors.append(f"No se exporta el XSA esperado: {xsa_file}")
+
+    if re.search(r"pynq", tcl_content, re.IGNORECASE):
+        errors.append("El Tcl generado aún contiene referencias a PYNQ (migración incompleta).")
+    else:
+        checks_passed += 1
+        print("  [PASS] Sin referencias residuales a PYNQ en build_bd.tcl.")
 
     # 1. Verificar celdas y tipos
     print("\n--- 1. Verificación de Celdas y Módulos ---")
@@ -63,7 +103,7 @@ def verify_bd(spec_path, tcl_path):
                 errors.append(f"Parámetro ausente o incorrecto en '{b_name}': CONFIG.{p_name} != {p_val}")
 
     # 2.1 Verificación de la configuración completa del PS7 (orden validado en Vivado 2022.2)
-    print("\n--- 2.1 Verificación de Parámetros del PS7 (pynq-z2, orden validado) ---")
+    print("\n--- 2.1 Verificación de Parámetros del PS7 (Arty Z7-20, orden validado) ---")
     for k, v in spec.get("ps_parameters", []):
         pattern = rf"set_property\s+CONFIG\.{re.escape(k)}\s*\{{\s*{re.escape(v)}\s*\}}"
         if re.search(pattern, tcl_content):
