@@ -17,6 +17,9 @@ if [ ! -d "$PROJECT_DIR" ]; then
 fi
 
 if [ -f "$PETALINUX_SETTINGS" ]; then
+    # settings.sh interpreta $1 como su propio directorio de instalación:
+    # se limpian los argumentos posicionales antes de cargarlo.
+    set --
     # shellcheck source=/dev/null
     source "$PETALINUX_SETTINGS"
 fi

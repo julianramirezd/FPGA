@@ -37,6 +37,10 @@ REPO_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 echo "==> [PETALINUX] Verificando entorno PetaLinux..."
 if [ -f "$PETALINUX_SETTINGS" ]; then
+    # settings.sh interpreta $1 como su propio directorio de instalación. Se
+    # limpian los argumentos posicionales para que deduzca su ruta real; si no,
+    # heredaría el XSA/nombre de proyecto y rompería el entorno.
+    set --
     # shellcheck source=/dev/null
     source "$PETALINUX_SETTINGS"
 else
