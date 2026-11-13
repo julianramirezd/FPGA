@@ -1,4 +1,4 @@
-# vm/ — acceso a la VM PYNQ desde Fedora
+# vm/ — acceso a la VM FPGA desde Fedora
 
 Guía completa: [`../docs/ACCESO_VM.md`](../docs/ACCESO_VM.md).
 

@@ -53,13 +53,13 @@ mkdir -p "$APPDIR"
 cat >"$APPDIR/pynq-vm.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=PYNQ VM (Vivado/Vitis)
+Name=FPGA VM (Vivado/Vitis)
 Comment=Arranca la VM y abre el escritorio remoto RDP
 Exec=${SCRIPT_DIR}/connect.sh
 Icon=applications-engineering
 Terminal=false
 Categories=Development;Electronics;
-Keywords=vivado;vitis;petalinux;fpga;pynq;vm;
+Keywords=vivado;vitis;petalinux;fpga;arty;vm;
 StartupNotify=true
 EOF
 chmod 644 "$APPDIR/pynq-vm.desktop"
@@ -73,7 +73,7 @@ UNITDIR="$HOME/.config/systemd/user"
 mkdir -p "$UNITDIR"
 cat >"$UNITDIR/pynq-vm.service" <<EOF
 [Unit]
-Description=VM PYNQ-Z2 (Vivado/Vitis/PetaLinux)
+Description=VM FPGA-Z2 (Vivado/Vitis/PetaLinux)
 
 [Service]
 Type=forking
@@ -98,5 +98,5 @@ else
 fi
 
 echo
-echo "Listo. Abre 'PYNQ VM (Vivado/Vitis)' en el menú de aplicaciones"
+echo "Listo. Abre 'FPGA VM (Vivado/Vitis)' en el menú de aplicaciones"
 echo "o ejecuta: ${SCRIPT_DIR}/connect.sh"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arranca (si hace falta) la VM PYNQ y abre el escritorio remoto RDP con Remmina.
+# Arranca (si hace falta) la VM FPGA y abre el escritorio remoto RDP con Remmina.
 #
 # Uso:
 #   ./connect.sh            # arranca la VM y abre RDP
@@ -114,7 +114,7 @@ write_rdp_profile() {
   mkdir -p "$RUN_DIR"
   cat >"$RDP_PROFILE" <<EOF
 [remmina]
-name=PYNQ VM (Vivado/Vitis)
+name=FPGA VM (Vivado/Vitis)
 protocol=RDP
 server=127.0.0.1:${RDP_PORT}
 username=${VM_USER}
@@ -131,7 +131,7 @@ ssh_tunnel_enabled=0
 disableserverinput=0
 disableserverbell=0
 notes_text=VM Ubuntu 22.04 con Vivado/Vitis/PetaLinux 2022.2
-group=PYNQ
+group=FPGA
 EOF
 }
 
@@ -139,7 +139,7 @@ write_vnc_profile() {
   mkdir -p "$RUN_DIR"
   cat >"$VNC_PROFILE" <<EOF
 [remmina]
-name=PYNQ VM (consola VNC)
+name=FPGA VM (consola VNC)
 protocol=VNC
 server=127.0.0.1:${VNC_PORT}
 username=

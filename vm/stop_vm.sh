@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Apaga la VM PYNQ de forma limpia (ACPI vía QMP).
+# Apaga la VM FPGA de forma limpia (ACPI vía QMP).
 #
 # Uso:
 #   ./stop_vm.sh           # pide apagado ACPI y espera hasta 60 s

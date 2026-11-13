@@ -1,5 +1,5 @@
 [remmina]
-name=PYNQ VM (Vivado/Vitis)
+name=FPGA VM (Vivado/Vitis)
 protocol=RDP
 server=127.0.0.1:3389
 username=julian
@@ -16,4 +16,4 @@ ssh_tunnel_enabled=0
 disableserverinput=0
 disableserverbell=0
 notes_text=Plantilla; connect.sh genera el perfil real con el usuario/puerto configurados.
-group=PYNQ
+group=FPGA

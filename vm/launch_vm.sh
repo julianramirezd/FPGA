@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lanza la VM PYNQ (Ubuntu 22.04 + Vivado/Vitis/PetaLinux) en segundo plano.
+# Lanza la VM FPGA (Ubuntu 22.04 + Vivado/Vitis/PetaLinux) en segundo plano.
 #
 # Puertos (todos enlazados solo a 127.0.0.1 del host):
 #   2222 -> 22   SSH
@@ -126,10 +126,9 @@ if [ -n "$VNC_DISPLAY" ]; then
   QEMU+=(-vnc "127.0.0.1:${VNC_DISPLAY}")
 fi
 
-# USB passthrough para la PYNQ-Z2 (descomenta cuando tengas la placa y
+# USB passthrough para la Arty Z7-20 (descomenta cuando tengas la placa y
 # hayas dado permisos al usuario sobre el dispositivo FTDI en el host):
 #   QEMU+=(-device usb-host,vendorid=0x0403,productid=0x6010)  # FT2232H
-#   QEMU+=(-device usb-host,vendorid=0x0403,productid=0x6014)  # FT232H
 
 if [ "$FOREGROUND" -eq 0 ]; then
   QEMU+=(-daemonize -D "$LOG")
