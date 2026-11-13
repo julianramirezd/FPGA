@@ -1,7 +1,7 @@
 # ==============================================================================
 # Script de automatización para Vitis 2022.2 (XSCT) - Creación de Plataforma
 # Target: Arty Z7-20 (Digilent) - PS7 Cortex-A9, UART0 (MIO 14/15) a 115200
-# Nivel de verificación: SOLO GENERADO (Sigue la guía del laboratorio; no probado con XSCT)
+# Nivel de verificación: EJECUTADO (Vitis 2022.2 real, XSA de la Arty Z7-20)
 # Ejecutar en terminal: xsct vitis/scripts/create_platform.tcl
 #
 # La plataforma se genera desde el hardware_wrapper.xsa exportado por Vivado

@@ -1,7 +1,8 @@
 # ==============================================================================
 # Script de automatización para Vitis 2022.2 (XSCT) - Aplicaciones
 # Target: Arty Z7-20 (Digilent) - Cortex-A9, UART0 a 115200
-# Nivel de verificación: SOLO GENERADO hasta ejecutarlo con XSCT
+# Nivel de verificación: EJECUTADO (Vitis 2022.2 real: main_baremetal.elf y
+# main_freertos.elf compilados desde el XSA de la Arty Z7-20)
 #
 # Requiere que vitis/scripts/create_platform.tcl se haya ejecutado antes:
 #   xsct vitis/scripts/create_platform.tcl

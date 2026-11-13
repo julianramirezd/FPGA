@@ -7,10 +7,10 @@
 
 > **Migración (13-11-2026):** el target del repositorio es ahora la **Arty Z7-20**
 > (`xc7z020clg400-1`, misma DDR3 y mismos pines que la PYNQ-Z2). El RTL y la
-> arquitectura del BD no cambiaron. La evidencia de Vitis/PetaLinux que figura
-> más abajo se obtuvo **antes** de la migración (target PYNQ-Z2); para la Arty
-> Z7-20 debe repetirse. La evidencia de Vivado sí es de la Arty (ver
-> «Migración a Arty Z7-20» al final). Ver
+> arquitectura del BD no cambiaron. La evidencia de **PetaLinux** que figura más
+> abajo se obtuvo **antes** de la migración (target PYNQ-Z2); para la Arty Z7-20
+> debe repetirse. La evidencia de Vivado y de Vitis sí es de la Arty (ver
+> «Migración a Arty Z7-20» al final y «Sesión 2b»). Ver
 > [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 > Nota metodológica (VHDL/GHDL): las fuentes están en estilo VHDL-93 con solo `std_logic_1164` y `numeric_std` (como exige la guía para Vivado). GHDL 6.0.0 no une implícitamente los componentes del template de Vivado en el modo `--std=93`; por eso las simulaciones se ejecutaron con `--std=08` (mismas bibliotecas, mismo código fuente). En Vivado la unión por nombre de componente (default binding) sí funciona. No se afirma que el flujo GHDL sea equivalente al de Vivado.
@@ -48,6 +48,22 @@
 | `vitis/tests/test_algo.c` | EJECUTADO | x+5/x−2, 0→4294967294, 1→6, 2→0, 3→8, wrap overflow; 16/16; 3 errores detectados. |
 | Cross-compilación `arm-linux-gnueabihf-gcc` | NO EJECUTADO | No empaquetado en Fedora 45 (sin glibc del target). Verificación en host con `-O2 -Wall -Wextra` (0 avisos). |
 | Prueba DMA 16/16 en hardware | REQUIERE HARDWARE | No ejecutada (sin placa). |
+
+## Sesión 2b — Vitis para Arty Z7-20 (13-11-2026)
+
+Ejecutado en la VM con Vitis/XSCT 2022.2 sobre el `hardware_wrapper.xsa`
+generado por Vivado para la Arty (board `part0:1.1`).
+
+| Entregable | Nivel | Detalle |
+|---|---|---|
+| `xsct vitis/scripts/create_platform.tcl` | **EJECUTADO** | `hardware_platform` creada y compilada; `ps7_cortexa9_0` + dominios `standalone_domain` y `freertos_domain`; `configTICK_RATE_HZ=1000`, `configTOTAL_HEAP_SIZE=65536` verificados en `FreeRTOSConfig.h`; `fsbl.elf` 452 444 B generado. |
+| `xsct vitis/scripts/build_apps.tcl` | **EJECUTADO** | Crea e importa fuentes y compila las dos apps: `main_baremetal.elf` (249 664 B, text 28 917) y `main_freertos.elf` (502 976 B, text 90 012). 0 warnings del código de usuario. |
+| Ejecución en placa de los ELF | REQUIERE HARDWARE | El host aún **no enumera** el FT2232H (`0403:6010`), así que no hay JTAG para programar. |
+| Prueba DMA 16/16 en hardware | REQUIERE HARDWARE | Pendiente. |
+
+> Los scripts se ejecutan sin GUI: `unset DISPLAY` + `xsct <script>` (XSCT
+> arranca su propio Xvfb y tarda ~10–20 s en responder). Logs:
+> `vitis_create.log` y `vitis_apps.log` en la raíz del repo.
 
 ## Sesión 3 — Linux embebido
 
@@ -107,18 +123,17 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
   `PCW_SD0_PERIPHERAL_ENABLE` / `PCW_SD0_SD0_IO` (los antiguos
   `PCW_SDIO0_*` no existen en el IP), `Enable_TLAST` en las FIFO (no
   `HAS_TLAST`) y árbol MIO con `SD 0` / `qspi0_*`.
-- **Pendiente**: Vitis → ELF con el XSA nuevo, PetaLinux → `BOOT.BIN`,
-  preparar SD y probar en placa. Detalle y comandos:
-  [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
+- **Vitis 2022.2 real (EJECUTADO)**: plataforma + FSBL + `main_baremetal.elf` +
+  `main_freertos.elf` construidos desde el XSA de la Arty.
+- **Pendiente**: PetaLinux → `BOOT.BIN`, preparar SD y probar en placa. Detalle
+  y comandos: [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 ## No disponible / no ejecutado (lo único que falta)
 
 - **Placa Arty Z7-20**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
   El host **no enumera** el FT2232H (`0403:6010`): placa alimentada (PGOOD)
   pero sin USB. Falta probar otro cable de datos / otro puerto del portátil.
-- **Reejecutar Vitis** (`create_platform.tcl` + `vitis/scripts/build_apps.tcl`)
-  con el XSA de la Arty ya generado — **SOLO GENERADO** (siguiente paso).
-- **Reejecutar PetaLinux** con el XSA (`arty_z7_20`) y empaquetar `BOOT.BIN` — **SOLO GENERADO**.
+- **Reejecutar PetaLinux** con el XSA (`arty_z7_20`) y empaquetar `BOOT.BIN` — **SOLO GENERADO** (siguiente paso).
 - **Boot real en placa con la imagen empaquetada** (BOOT.BIN aún no generado para Arty).
 - **Preparar SD** (`sd_prepare.sh /dev/sdX ./arty_z7_20` — solo con autorización y dispositivo correcto).
 - **Arrancar Arty Z7-20 desde SD**; jumper en SD, sesión UART 115200.

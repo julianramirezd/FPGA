@@ -23,7 +23,8 @@ Este documento responde a dos preguntas:
 | `dtc -@` de `mi_diseno.dts` y `test_reserved_memory.dts` | **EJECUTADO** | `.dtbo` / `.dtb` regenerados |
 | `bash -n` + `shellcheck` de `petalinux/scripts/*.sh` | **EJECUTADO** | 0 hallazgos |
 | **Vivado 2022.2 completo** (`build_bd.tcl`: BD + `validate_bd_design` + síntesis + implementación + bitstream + XSA) | **EJECUTADO** | **OK**. `validate_bd_design` sin errores; `write_bitstream completed successfully`; **WNS 2.719 ns, TNS 0.000, 0 endpoints incumplidos** (9297 endpoints); 5242/5242 nets enrutadas, 0 errores de ruteo. Utilización: 2414 LUT (4.54 %), 3444 FF (3.24 %), 4 BRAM (2.86 %), 0 DSP. `hardware_wrapper.xsa` 437 KB, `.bit` 3.9 MB |
-| XSA exportado (`hardware.hwh`) | **EJECUTADO** | `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, DDR `0x00000000–0x1FFFFFFF` |
+| **XSA exportado (`hardware.hwh`)** | **EJECUTADO** | `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, DDR `0x00000000–0x1FFFFFFF` |
+| **Vitis 2022.2** (`create_platform.tcl` + `build_apps.tcl`) sobre ese XSA | **EJECUTADO** | Plataforma `hardware_platform` + `fsbl.elf`; `main_baremetal.elf` (249 664 B) y `main_freertos.elf` (502 976 B), 0 warnings de usuario; FreeRTOS tick 1000 Hz, heap 64 KB |
 | PetaLinux (proyecto `arty_z7_20`, `BOOT.BIN`) | **SOLO GENERADO** | Flujo XSA escrito; no ejecutado para esta placa |
 | Arranque por SD, UART, LEDs, DMA 16/16 | **REQUIERE HARDWARE** | Placa conectada pero **el USB no enumera**: el host no ve `0403:6010`. Pendiente de resolver cable/puerto |
 
