@@ -1,8 +1,16 @@
 Laboratorio: de RTL a Linux embebido en la
-PYNQ-Z1
+Arty Z7-20
 Autores: Fabian Andres Castaño Usuga, Jorge Hernán López Botero
 Curso: Instrumentación Científica, Módulo de FPGAs y SoC.
 Guía del estudiante: Vivado, Vitis y PetaLinux 2022.2
+
+> **Edición para Digilent Arty Z7-20.** El proyecto original se escribió para
+> PYNQ-Z1/PYNQ-Z2. La Arty Z7-20 usa el mismo SoC (`xc7z020clg400-1`), la misma
+> DDR3 y los mismos pines, así que el RTL, el Block Design y las aplicaciones no
+> cambian. Esta edición actualiza el target de placa, el nombre del XDC, el
+> flujo de PetaLinux (XSA en lugar de BSP) y las referencias de hardware. Detalle
+> de la migración y estado de verificación:
+> [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 Sobre esta guía
 Esta guía se construyó con ayuda de Claude, un asistente de IA, a partir de un proyecto que
@@ -15,7 +23,7 @@ donde se esperan están marcados como [PENDIENTE-ESTUDIANTE: Captura — .... He
 Algunos archivos que les entregaremos contienen errores introducidos a propósito,
 marcados con <???>. Quedarán documentados en la guía y ustedes deberán corregirlos, así
 Jorge y Fabian podrán ver cuánto han aprendido en el curso. Los errores intencionales están
-solo en los archivos de código y en el archivo de restricciones pynq_c.xdc; los comandos y
+solo en los archivos de código y en el archivo de restricciones arty_z7_20_c.xdc; los comandos y
 las tablas de la guía están completos.
 La guía también puede tener errores involuntarios, porque parte de ella no se probó en
 hardware. Si algo no funciona como se describe, anótenlo y repórtenlo: eso también mejora el
@@ -23,7 +31,7 @@ documento.
 Esperamos que disfruten el desafío.
 
 1. Qué vas a construir
-Vas a diseñar un sistema en la FPGA de la PYNQ-Z1 y a controlarlo desde el procesador ARM
+Vas a diseñar un sistema en la FPGA de la Arty Z7-20 y a controlarlo desde el procesador ARM
 de tres maneras distintas: sin sistema operativo, con FreeRTOS y con Linux embebido. El
 hardware es el mismo en las tres; lo que cambia es el modelo de software.
 
@@ -157,7 +165,7 @@ VivadoFiles
 tick_generator.vhd,
 fsm_controller.vhd,
 stream_transform.vhd,
-pynq_c.xdc
+arty_z7_20_c.xdc
 
 Sesión 1, etapas 1 y 3
 
@@ -175,7 +183,7 @@ Sesión 2, FreeRTOS
 
 PetalinuxFiles
 
-pynq_z1.bsp
+hardware_wrapper.xsa (lo genera Vivado)
 
 Sesión 3, crear la imagen
 
@@ -198,7 +206,7 @@ construyes siguiendo la guía.
 2. Sesión 1: Hardware
 2.1 Crear el proyecto
 1.​ Abre Vivado 2022.2 y crea un proyecto RTL llamado lab_fsm.
-2.​ Selecciona la parte xc7z020clg400-1 (PYNQ-Z1).
+2.​ Selecciona la parte xc7z020clg400-1 (Arty Z7-20).
 3.​ Añade los fuentes VHDL de la etapa 1.
 
 [PENDIENTE-ESTUDIANTE: Captura — ventana de creación del proyecto con la parte xc7z020clg400-1. Herramienta: según contexto (Vivado/Vitis/UART/cámara/host). Debe verse: evidencia clara y legible que muestre lo solicitado.]
@@ -256,7 +264,7 @@ Antes de sintetizar, comprueba la sintaxis de los VHDL: en la consola Tcl de Viv
 check_syntax. Señala los huecos <???> en segundos, mientras que la síntesis tarda
 minutos. Este comando no se probó al preparar la guía: si en tu versión de Vivado es distinto,
 corrígelo aquí.
-Añade pynq_c.xdc como restricciones, define top_leds como módulo superior y genera el
+Añade arty_z7_20_c.xdc como restricciones, define top_leds como módulo superior y genera el
 bitstream.
 Prueba en la placa (Hardware Manager → Program Device):
 -​
@@ -267,7 +275,7 @@ sw = 00: un LED fijo.
 sw = 01 o 10: el LED corre en un sentido u otro, cuatro pasos por segundo.
 sw = 11: los LEDs copian los pulsadores en cada flanco de tick.
 
-[PENDIENTE-ESTUDIANTE: Foto — LEDs de la placa con cada combinación de switches. Herramienta: cámara/fotografía de la placa PYNQ-Z1 mostrando LEDs/switches según el caso. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Foto — LEDs de la placa con cada combinación de switches. Herramienta: cámara/fotografía de la placa Arty Z7-20 mostrando LEDs/switches según el caso. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 **tick_generator.vhd**
 ```vhdl
 ----------------------------------------------------------------------------------
@@ -473,7 +481,7 @@ val <= val_reg;
 ```
 [PENDIENTE-ESTUDIANTE: Captura — pestaña Review and Package del IP Packager. Herramienta: según contexto (Vivado/Vitis/UART/cámara/host). Debe verse: evidencia clara y legible que muestre lo solicitado.]
 [PENDIENTE-ESTUDIANTE: Captura — repositorio de IP añadido en Settings → IP → Repository. Herramienta: según contexto (Vivado/Vitis/UART/cámara/host). Debe verse: evidencia clara y legible que muestre lo solicitado.]
-[PENDIENTE-ESTUDIANTE: Captura — IP RegisterControl_leds visible en el IP Catalog. Herramienta: cámara/fotografía de la placa PYNQ-Z1 mostrando LEDs/switches según el caso. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — IP RegisterControl_leds visible en el IP Catalog. Herramienta: cámara/fotografía de la placa Arty Z7-20 mostrando LEDs/switches según el caso. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 
 Idea clave: un IP AXI-Lite es una FSM de bus más un banco de registros. Tu lógica solo ve las
 señales mode y val.
@@ -483,7 +491,7 @@ Objetivo: mover datos entre la memoria y la FPGA sin que el procesador los copie
 Construyes el diseño de bloques a mano. Las tablas de más abajo dicen exactamente cómo
 debe quedar cada bloque, cómo se conectan y qué direcciones deben tener: si tu diseño no
 coincide con ellas, ahí está el error.
-1.​ Crea un proyecto nuevo con la placa PYNQ-Z1 (parte xc7z020clg400-1). Añade
+1.​ Crea un proyecto nuevo con la placa Arty Z7-20 (parte xc7z020clg400-1). Añade
 fsm_controller.vhd, tick_generator.vhd y stream_transform.vhd como
 fuentes, y el repositorio del IP RegisterControl_leds.
 2.​ Crea un diseño de bloques llamado hardware. Añade el ZYNQ7 Processing System y
@@ -496,7 +504,7 @@ Module.
 5.​ Haz las conexiones de la tabla de conexiones. Para los enlaces AXI puedes usar Run
 Connection Automation, pero revisa después que coincidan con la tabla.
 6.​ Marca como puertos externos led (4 bits) y tick, y renómbralos así para que
-coincidan con pynq_c.xdc. Ese archivo incluye líneas de otros puertos (sysclk, sw,
+coincidan con arty_z7_20_c.xdc. Ese archivo incluye líneas de otros puertos (sysclk, sw,
 btn) que no existen en este diseño: coméntalas.
 7.​ Abre el Address Editor y compáralo con la tabla de direcciones. Si Vivado asignó
 otras, corrígelas.
@@ -1277,8 +1285,8 @@ copias viejas para leer lo que escribió la DMA).
 Prueba: conecta la UART (115200 8N1), ejecuta y usa el menú. La opción 4 pide 16 enteros y
 debe mostrar 16/16 correctos. Ejemplo: la entrada 0 produce 4294967294, porque 0 − 2 en
 32 bits sin signo hace desbordamiento.
-[PENDIENTE-ESTUDIANTE: Captura — salida por UART de la prueba DMA con 16/16 correctos. Herramienta: terminal serie (115200 8N1, p.ej. picocom/minicom/putty) conectado a la PYNQ-Z1. Debe verse: evidencia clara y legible que muestre lo solicitado.]
-[PENDIENTE-ESTUDIANTE: Resultado — salida por UART del menú y de las opciones 1, 2 y 3. Herramienta: terminal serie (115200 8N1, p.ej. picocom/minicom/putty) conectado a la PYNQ-Z1. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — salida por UART de la prueba DMA con 16/16 correctos. Herramienta: terminal serie (115200 8N1, p.ej. picocom/minicom/putty) conectado a la Arty Z7-20. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Resultado — salida por UART del menú y de las opciones 1, 2 y 3. Herramienta: terminal serie (115200 8N1, p.ej. picocom/minicom/putty) conectado a la Arty Z7-20. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 Preguntas
 1.​ ¿Qué ocurre si quitas el Xil_DCacheInvalidateRange? Pruébalo y explica.
 2.​ ¿Por qué se configura primero S2MM y después MM2S?
@@ -1337,7 +1345,7 @@ xil_printf no es seguro entre hilos: imprime solo una tarea.
 Prueba: la opción 5 muestra el contador Heartbeat. Pulsa la opción 5 varias veces, con
 pausas, mientras el menú espera: el contador debe seguir subiendo. Eso demuestra que
 ninguna tarea bloquea el sistema.
-[PENDIENTE-ESTUDIANTE: Captura — opción 5 mostrando el contador Heartbeat. Herramienta: terminal serie UART (115200 8N1) ejecutando la app FreeRTOS en la PYNQ-Z1. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — opción 5 mostrando el contador Heartbeat. Herramienta: terminal serie UART (115200 8N1) ejecutando la app FreeRTOS en la Arty Z7-20. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 **uart_rx_task y dma_wait_complete / main_freertos.c (corregido)**
 ```c
 /* =========================================================
@@ -1936,13 +1944,17 @@ Dentro de BOOT.BIN
 FPGA Manager + overlay en
 tiempo de ejecución
 
-4.2 Crear la imagen desde el BSP
-El BSP ya contiene la configuración necesaria (sistema de archivos EXT4, UART, memoria y
-paquetes). No tienes que configurar el kernel ni el rootfs.
+4.2 Crear la imagen desde el XSA
+La Arty Z7-20 no tiene un BSP compatible con PetaLinux 2022.2 (el de Digilent es
+de 2017.4). El hardware se importa desde el **XSA** que exporta Vivado: ese
+archivo ya contiene la configuración del PS7 (DDR, UART, SD, QSPI), el bitstream
+y el mapa de periféricos. El resto (kernel, rootfs, device tree) lo genera
+PetaLinux con la plantilla `zynq`.
 Shell‎
 source /opt/petalinux/2022.2/settings.sh
-petalinux-create -t project -s pynq_z1.bsp
-cd pynq_z1
+petalinux-create -t project --template zynq -n arty_z7_20
+cd arty_z7_20
+petalinux-config --get-hw-description=..    # directorio que contiene hardware_wrapper.xsa
 petalinux-build
 
 La primera compilación completa tarda horas. Tu docente te indicará si debes usar la caché
@@ -1954,7 +1966,7 @@ petalinux-package --boot --format BIN \
 --fpga images/linux/system.bit \
 --u-boot --force
 
-[PENDIENTE-ESTUDIANTE: Captura — compilación de PetaLinux terminada sin errores. Comando en Linux (PYNQ-Z1, en directorio de la app): `gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — compilación de PetaLinux terminada sin errores. Comando en Linux (Arty Z7-20, en directorio de la app): `gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 
 4.3 Preparar la tarjeta SD
 Crea dos particiones:
@@ -1976,7 +1988,7 @@ a 115200 baudios. Debes ver FSBL, U-Boot, el kernel y finalmente el prompt de lo
 [PENDIENTE-ESTUDIANTE: Foto — consola serie mostrando el arranque hasta el login. Herramienta: según contexto (Vivado/Vitis/UART/cámara/host). Debe verse: evidencia clara y legible que muestre lo solicitado.]
 
 4.4 Cargar tu diseño con un overlay
-El system.bit incluido en la imagen es el del BSP. Tu diseño se carga en tiempo de
+El system.bit incluido en la imagen es el del XSA. Tu diseño se carga en tiempo de
 ejecución con un device tree overlay, sin recompilar nada.
 Paso 1. Convertir el bitstream. El FPGA Manager del Zynq exige un archivo .bin sin la
 cabecera de Vivado y con los bytes de cada palabra invertidos. bit2bin.py lo hace:
@@ -2031,7 +2043,7 @@ cat /sys/class/fpga_manager/fpga0/state
 El estado debe ser operating. Si falla, dmesg | tail indica la causa; el error Direct
 firmware load ... failed with error -2 significa que el nombre del archivo en
 /lib/firmware no coincide con firmware-name.
-[PENDIENTE-ESTUDIANTE: Captura — fpga_manager/fpga0/state con el valor operating. Comando en Linux (PYNQ-Z1): `cat /sys/class/fpga_manager/fpga0/state`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — fpga_manager/fpga0/state con el valor operating. Comando en Linux (Arty Z7-20): `cat /sys/class/fpga_manager/fpga0/state`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 Para descargarlo: sudo rmdir /sys/kernel/config/device-tree/overlays/full.
 Paso 4. Verificar que responde.
 Shell‎
@@ -2045,7 +2057,7 @@ sudo devmem 0x43C00000 32 0
 
 Si la lectura responde, la PL y su reloj están activos. Si la consola se queda colgada, el
 bitstream no se cargó.
-[PENDIENTE-ESTUDIANTE: Resultado — salida de devmem antes y después de escribir MODE. Comandos en Linux (PYNQ-Z1): `sudo devmem 0x43C00000`, `sudo devmem 0x43C00000 32 1`, `sudo devmem 0x43C00000 32 0`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Resultado — salida de devmem antes y después de escribir MODE. Comandos en Linux (Arty Z7-20): `sudo devmem 0x43C00000`, `sudo devmem 0x43C00000 32 1`, `sudo devmem 0x43C00000 32 0`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 
 4.5 La aplicación en C
 El código de fpga_ctl.c es el mismo que ya conoces, adaptado al modelo de Linux:
@@ -2312,10 +2324,10 @@ Shell‎
 gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo
 sudo ./fsm_demo
 
-[PENDIENTE-ESTUDIANTE: Resultado — compilación de fsm_demo sin errores. Comando en Linux (PYNQ-Z1, en directorio de la app): `gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Resultado — compilación de fsm_demo sin errores. Comando en Linux (Arty Z7-20, en directorio de la app): `gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo`. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 Prueba las opciones 1, 2 y 3 (LEDs) y luego la 4. Debes obtener otra vez 16/16 datos
 correctos.
-[PENDIENTE-ESTUDIANTE: Captura — prueba DMA con 16/16 datos correctos bajo Linux. Herramienta: terminal serie (115200 8N1, p.ej. picocom/minicom/putty) conectado a la PYNQ-Z1. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — prueba DMA con 16/16 datos correctos bajo Linux. Herramienta: terminal serie (115200 8N1, p.ej. picocom/minicom/putty) conectado a la Arty Z7-20. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 Preguntas
 1.​ ¿Por qué aquí no hace falta Xil_DCacheFlushRange?
 2.​ Los buffers están en 0x1C000000. ¿Quién decide que esa zona no la use Linux para

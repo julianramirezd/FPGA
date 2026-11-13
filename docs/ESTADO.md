@@ -3,7 +3,13 @@
 **Leyenda de verificación** (según `instrucfciones.md`):
 - **EJECUTADO**: corrido en este equipo y pasó.
 - **SOLO GENERADO**: depende de herramientas AMD (Vivado / Vitis / xsct / PetaLinux) no disponibles; sigue la guía pero no se probó.
-- **REQUIERE HARDWARE**: placa PYNQ-Z2, UART, SD, LEDs, `/dev/mem`, etc.
+- **REQUIERE HARDWARE**: placa **Digilent Arty Z7-20**, UART, SD, LEDs, `/dev/mem`, etc.
+
+> **Migración (13-11-2026):** el target del repositorio es ahora la **Arty Z7-20**
+> (`xc7z020clg400-1`, misma DDR3 y mismos pines que la PYNQ-Z2). El RTL y la
+> arquitectura del BD no cambiaron. La evidencia de Vivado/Vitis/PetaLinux que
+> figura más abajo se obtuvo **antes** de la migración (target PYNQ-Z2); para la
+> Arty Z7-20 debe repetirse. Ver [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 > Nota metodológica (VHDL/GHDL): las fuentes están en estilo VHDL-93 con solo `std_logic_1164` y `numeric_std` (como exige la guía para Vivado). GHDL 6.0.0 no une implícitamente los componentes del template de Vivado en el modo `--std=93`; por eso las simulaciones se ejecutaron con `--std=08` (mismas bibliotecas, mismo código fuente). En Vivado la unión por nombre de componente (default binding) sí funciona. No se afirma que el flujo GHDL sea equivalente al de Vivado.
 
@@ -19,12 +25,12 @@
 | `vivado/tb/tb_integration.vhd` + modelos FIFO/broadcaster | EJECUTADO | Pasa (cadena fifo→broadcaster→transform→fsm, 16 palabras). Etiqueta: **modelo, no IP de Xilinx**. |
 | `vivado/tb/waves/*.vcd` | EJECUTADO | Regenerados en esta sesión. |
 | `yosys + ghdl (synth_xilinx)` chequeo opcional | NO EJECUTADO | Plugin `ghdl.so` ausente en yosys 0.67; no existe paquete Fedora que lo provea (verificado con `dnf search ghdl/yosys`). Etiquetado como **omitido**, no como pasado. |
-| `vivado/constraints/pynq_c.xdc` / `pynq_bd.xdc` | SOLO GENERADO / pines **sin verificar** | XDC basado en el template de la PYNQ-Z2 Rev. C (consistente con la guía); pines de led/btn/sw/tick verificados idénticos contra el XDC oficial de la PYNQ-Z2 (PYNQ v2.7.0 `boards/Pynq-Z2/base/vivado/constraints/base.xdc`); **sysclk H16 sin verificar** contra el board preset del PS7 en Vivado (ver docs/HALLAZGOS_GUIA.md hallazgo #13). |
+| `vivado/constraints/arty_z7_20_c.xdc` / `arty_z7_20_bd.xdc` | **Pines EJECUTADO (verificación documental)** · Vivado: SOLO GENERADO | XDC migrado a la Arty Z7-20. **Todos** los pines usados (sysclk H16, sw M20/M19, btn D19/D20/L20/L19, led R14/P14/N16/M14, tick L15) y la parte `xc7z020clg400-1` se contrastaron con el XDC oficial `Digilent/digilent-xdc → Arty-Z7-20-Master.xdc`; el board file `digilentinc.com:arty-z7-20:part0:1.0` confirma la DDR3 `MT41J256M16 RE-125`. Ver `docs/HALLAZGOS_GUIA.md` #14. |
 | `vivado/scripts/etapa1.tcl` (check_syntax, síntesis, bitstream) | SOLO GENERADO | Sigue la guía; no ejecutado (sin Vivado). |
 | `vivado/ip_repo/RegisterControl_leds_1_0/**` (IP a mano, imitando template Vivado) | VHDL/TB: EJECUTADO · empaquetado: SOLO GENERADO | El RTL pasa simulación GHDL; `package_ip.tcl` y el empaquetado IP (xilinx.com:user:RegisterControl_leds:1.0) no se ejecutaron. |
 | `vivado/spec/bd_spec.json` | EJECUTADO | Datos estructurados (parámetros/conexiones/direcciones 0x43C00000 / 0x40400000 / 0x40410000). |
 | `vivado/scripts/build_bd.tcl` (generado por `generate_bd_tcl.py`) | SOLO GENERADO | Generado desde la spec; no validado por Vivado. |
-| `vivado/scripts/verify_bd.py` | EJECUTADO | **72/72 comprobaciones PASS** (celdas, parámetros, interfaces, nets discretas, direcciones, reloj/reset). Valida fidelidad a la guía, no aceptación de Vivado. |
+| `vivado/scripts/verify_bd.py` | EJECUTADO | **157/157 comprobaciones PASS** (identidad de placa, celdas, parámetros del PS7, interfaces, nets discretas, direcciones, reloj/reset). Valida fidelidad a la spec, no aceptación de Vivado. |
 | `vivado/scripts/package_ip.tcl` | SOLO GENERADO | No ejecutado. |
 
 ## Sesión 2 — Software en Vitis
@@ -44,13 +50,12 @@
 
 | Entregable | Nivel | Detalle |
 |---|---|---|
-| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | SOLO GENERADO | Scripts adaptados a target PYNQ-Z2 (`PROJECT_NAME="pynq_z2"`, BSP `pynq_z1.bsp` reutilizado por igualdad de configuración PS7). Ejecución real pendiente en la VM (proyecto `pynq_z2`, reempaquetado `BOOT.BIN`, cross-compilación con SDK). |
-| PetaLinux project en VM | **EJECUTADO** | Fuente `~/settings.sh` → `petalinux-util` OK; warnings de entorno (2, benign); 6528 tareas complete. |
-| `petalinux/scripts/sd_prepare.sh` | SOLO GENERADO; **NUNCA EJECUTADO** | Regla de seguridad. |
+| `petalinux/scripts/create_project.sh`, `build_project.sh`, `package_boot.sh` | SOLO GENERADO | Flujo **XSA** para Arty Z7-20: `create_project.sh ./hardware_wrapper.xsa arty_z7_20` usa `petalinux-create -t project --template zynq` + `petalinux-config --get-hw-description`; `PROJECT_NAME=arty_z7_20`. No se ejecutó PetaLinux 2022.2 para esta placa. El BSP de Arty Z7-20 de Digilent es de 2017.4 y no es compatible con 2022.2. |
+| `petalinux/scripts/sd_prepare.sh` | SOLO GENERADO; **NUNCA EJECUTADO** | Regla de seguridad; preflight de imágenes y montajes temporales con limpieza por `trap`. Copia `fsm_demo_arm` a `/home/root/` si existe. |
 | `petalinux/scripts/bit2bin.py` | EJECUTADO | Pruebas con `.bit` sintético (cabecera a/b/c/d/e, sync AA 99 55 66 → salida empieza 66 55 99 aa, sin texto legible) y negativos. Repetir con `.bit` real si se obtiene. |
 | `petalinux/tests/test_bit2bin.py` | EJECUTADO | Suite completa PASS. |
 | `petalinux/overlay/mi_diseno.dts` → `mi_diseno.dtbo` | EJECUTADO (`dtc -@`) | target-path `/fpga-full` + firmware-name. El `.dtbo` es regenerable. |
-| `petalinux/overlay/test_reserved_memory.dts` → `.dtb` | EJECUTADO (`dtc -@`) | Nodo `reserved-memory` con `no-map`. Entregado `system-user.dtsi`. |
+| `petalinux/overlay/test_reserved_memory.dts` → `.dtb` | EJECUTADO (`dtc -@`) | Nodo `reserved-memory` con `no-map`; `model = "Digilent Arty Z7-20"`, `compatible = "digilent,arty-z7-20", "xlnx,zynq-7000"`. Entregado `system-user.dtsi`. |
 | `petalinux/scripts/load_overlay.sh`, `unload_overlay.sh` | Sintaxis **EJECUTADA** (`bash -n`); **ShellCheck: 0 hallazgos**; ejecución: REQUIERE HARDWARE | Verifican `fpga0/state`, `dmesg`, configfs `overlays/full`. |
 | `petalinux/app/fpga_ctl.h`, `fpga_ctl.c` | EJECUTADO (host y `-DSIMULATED_HARDWARE`) / dispositivo: REQUIERE HARDWARE | `-O2 -Wall -Wextra` 0 avisos; capa `SIMULATED_HARDWARE`; mmap+`O_SYNC`; bases 0x43C00000/0x40400000/0x40410000; buffers 0x1C000000/0x1C001000; menú 1-4 + prueba 16/16; `pl_load` copia `.bin` a `/lib/firmware` y escribe `fpga_manager`. |
 | `petalinux/app/main.c` | EJECUTADO (host) | Ídem; opciones 0-4 y 9. Huecos corregidos. |
@@ -71,25 +76,41 @@
 ## Estado en la VM (Ubuntu 22.04.5, `~/VMs/pynq-z2-2022.2/`)
 
 > Acceso diario desde Fedora (RDP/SSH/VNC, scripts y flujo de trabajo):
-> [`docs/ACCESO_VM.md`](ACCESO_VM.md).
+> [`docs/ACCESO_VM.md`](ACCESO_VM.md). El nombre del directorio es histórico.
 
-Herramientas y artefactos AMD operativos:
+Herramientas y artefactos AMD operativos **en la sesión anterior (target PYNQ-Z2)**;
+sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
 
 - **Vivado 2022.2** ✅ (`vivado -version` OK; IP gen, BD, síntesis, bitstream, XSA) — parte de la instalación Unified de Xilinx.
 - **Vitis 2022.2** ✅ (`vitis -version` OK; creación de plataforma con `xvfb-run -a`).
 - **xsct** ✅ (Tcl shell operativa).
-- **PetaLinux 2022.2** ✅ SDK instalado; proyecto `pynq_z2` creado desde `pynq_z1.bsp` en `/home/julian/ProjectVM/pynq_z2`; `petalinux-build` OK (6528 tareas, todas success; `images/linux/` completo: `image.ub`, `u-boot.bin`, `zynq_fsbl.elf`, `system.bit`, `system.dtb`, `pl.dtbo`, `rootfs.tar.gz`); `petalinux-package --boot` OK → **`BOOT.BIN` generado** (`Bootimage generated successfully`).
+- **PetaLinux 2022.2** ✅ SDK instalado; proyecto `pynq_z2` creado desde `pynq_z1.bsp` en `/home/julian/ProjectVM/pynq_z2`; `petalinux-build` OK (6528 tareas, todas success; `images/linux/` completo: `image.ub`, `u-boot.bin`, `zynq_fsbl.elf`, `system.bit`, `system.dtb`, `pl.dtbo`, `rootfs.tar.gz`); `petalinux-package --boot` OK → **`BOOT.BIN` generado** (`Bootimage generated successfully`). **Este build no corresponde a la Arty Z7-20.**
 - **Cross-compiler ARM** ✅ `/home/julian/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc` (GCC 11.2.0).
-- **App Linux cross-compilada** ✅ `fsm_demo_arm` (ELF 32-bit ARM, `-O2 -Wall -Wextra -DSIMULATED_HARDWARE`, 0 warnings) — listo para copiar a la placa y ejecutar con `./fsm_demo_arm`.
+- **App Linux cross-compilada** ✅ `fsm_demo_arm` (ELF 32-bit ARM, `-O2 -Wall -Wextra -DSIMULATED_HARDWARE`, 0 warnings) — **solo válida para pruebas simuladas**: para la placa hay que recompilar **sin** `-DSIMULATED_HARDWARE` (ver `docs/MIGRACION_ARTY_Z7_20.md` §4, Fase 5).
 - **Instalador AMD descargado e instalado** en `/home/julian/` (ruta no estándar, vía `~/.Xilinx` + `~/settings.sh`).
+
+## Migración a Arty Z7-20 (13-11-2026)
+
+- Cambios aplicados: XDC renombrados y verificados contra el XDC oficial de
+  Digilent; `board_part` `digilentinc.com:arty-z7-20:part0:1.0`; ventana DDR
+  explícita `0x00000000–0x1FFFFFFF`; PetaLinux por XSA; overlay con
+  `compatible = "digilent,arty-z7-20"`.
+- `verify_bd.py`: **157/157 PASS (EJECUTADO)**; GHDL 5/5; `bit2bin` PASS;
+  host C 0 warnings; `dtc` OK; `bash -n`/`shellcheck` de scripts PetaLinux OK.
+- **Pendiente**: repetir Vivado → XSA, Vitis → ELF, PetaLinux → `BOOT.BIN`,
+  preparar SD y probar en placa. Detalle y comandos:
+  [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
 
 ## No disponible / no ejecutado (lo único que falta)
 
-- **Placa PYNQ-Z2**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
-- **Verificación de pin `sysclk` H16** contra board preset del PS7 en Vivado (no figura en el XDC base oficial de la Z2; ver hallazgo #13).
-- **Boot real en placa con la imagen empaquetada** (`BOOT.BIN` generado pero no probado).
-- **Preparar SD** (`sd_prepare.sh /dev/sdX ./pynq_z2` — solo con autorización y dispositivo correcto).
-- **Arrancar PYNQ-Z2 desde SD**; sesión UART 115200.
+- **Placa Arty Z7-20**, host UART, microSD, LEDs — **REQUIERE HARDWARE**.
+- **Reejecutar Vivado** con la spec nueva (`build_bd.tcl`) y regenerar el
+  `hardware_wrapper.xsa` para la Arty Z7-20 — **SOLO GENERADO**.
+- **Reejecutar Vitis** (`create_platform.tcl` + apps) con ese XSA — **SOLO GENERADO**.
+- **Reejecutar PetaLinux** con el XSA (`arty_z7_20`) y empaquetar `BOOT.BIN` — **SOLO GENERADO**.
+- **Boot real en placa con la imagen empaquetada** (BOOT.BIN aún no generado para Arty).
+- **Preparar SD** (`sd_prepare.sh /dev/sdX ./arty_z7_20` — solo con autorización y dispositivo correcto).
+- **Arrancar Arty Z7-20 desde SD**; jumper en SD, sesión UART 115200.
 - **Cargar overlay Linux** (`load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`).
 - **Prueba DMA 16/16 bajo Linux** y opciones 1-4 de `fsm_demo` en la placa.
 
@@ -97,4 +118,6 @@ Herramientas y artefactos AMD operativos:
 
 ## Criterios de aceptación (instrucfciones.md)
 
-- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (150/150) ✅ · BD completa sintetizada y bitstream generado por Vivado 2022.2 (6 warnings, 0 errors) ✅ · `xsct` plataforma standalone+freertos (tick 1000 Hz, heap 64 KB) ✅ · `baremetal`/`freertos` ELFs compilados contra esa plataforma ✅ · PetaLinux SDK + build + `BOOT.BIN` completo para `pynq_z2` ✅ · C compilado en host sin warnings ✅ · App Linux cross-compilada para ARM (`fsm_demo_arm`, 0 warnings) ✅ · `bit2bin.py` pruebas ✅ · `dtc -@` overlays ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅. **Placa no probada: REQUIERE HARDWARE.**
+- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (**157/157**) ✅ · `dtc -@` overlays ✅ · `bit2bin.py` pruebas ✅ · C compilado en host sin warnings ✅ · `bash -n`/`shellcheck` de scripts PetaLinux ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅.
+- **Pendiente de reejecutar para Arty Z7-20** (SOLO GENERADO): BD completa sintetizada y bitstream/XSA por Vivado 2022.2 · `xsct` plataforma standalone+freertos · ELFs baremetal/FreeRTOS · PetaLinux `arty_z7_20` + `BOOT.BIN`.
+- **Placa no probada: REQUIERE HARDWARE** (Arty Z7-20).

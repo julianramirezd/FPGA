@@ -9,7 +9,9 @@ VM en un escritorio pesado: **RDP para las GUIs, SSH para terminales y builds**.
 > acceso hay que apagarla una vez y relanzarla con `vm/launch_vm.sh`.
 >
 > El directorio del disco conserva el nombre histórico
-> `~/VMs/pynq-z1-2022.2/`; el target del laboratorio es la PYNQ-Z2.
+> `~/VMs/pynq-z1-2022.2/`; el target del laboratorio es la **Arty Z7-20**.
+> El alias SSH `pynq-vm` y los nombres de archivo `pynq-vm.*` también son
+> históricos y se conservan para no romper la instalación existente.
 
 ## 1. Arquitectura
 
@@ -69,7 +71,7 @@ cd ~/Universidad/FPGA/Proyecto
 Esto añade:
 
 - `ssh pynq-vm` en `~/.ssh/config`.
-- “PYNQ VM (Vivado/Vitis)” en el menú de aplicaciones.
+- “FPGA VM (Vivado/Vitis)” en el menú de aplicaciones.
 - `pynq-vm.service` de usuario (sin activar salvo `--autostart`).
 
 ### 3.3 Arrancar la VM con los puertos nuevos
@@ -163,7 +165,7 @@ RDP: si se cae la conexión, puedes perder la sesión. Usa SSH + `tmux`:
 ```bash
 ssh pynq-vm
 tmux new -s build
-cd ~/ProjectVM/pynq_z2
+cd ~/ProjectVM/arty_z7_20
 petalinux-build
 # Ctrl-b d para desconectar; tmux attach -t build para volver
 ```
@@ -216,29 +218,34 @@ Recomendaciones dentro de XFCE:
 
 ## 6. PetaLinux
 
-`petalinux-config` y `petalinux-build` son de terminal. Úsalos por SSH:
+`petalinux-config` y `petalinux-build` son de terminal. Úsalos por SSH. El
+flujo actual es **XSA** (el BSP de Arty Z7-20 no existe para 2022.2):
 
 ```bash
 ssh pynq-vm
 source ~/settings.sh 2>/dev/null || true
-cd ~/ProjectVM/pynq_z2
-petalinux-config --get-hw-description=...
-petalinux-build
-petalinux-package --boot --fsbl images/linux/zynq_fsbl.elf \
-  --fpga images/linux/system.bit --u-boot --format BIN
+cd ~/ProjectVM
+WITH_DTSI=1 ./petalinux/scripts/create_project.sh ./hardware_wrapper.xsa arty_z7_20
+./petalinux/scripts/build_project.sh arty_z7_20
+./petalinux/scripts/package_boot.sh arty_z7_20
 ```
 
 Para monitorear el build desde Fedora puedes usar `htop`, `tail -f` o
 `petalinux-build -v` dentro de `tmux`.
 
-## 7. Placa PYNQ-Z2 (cuando llegue)
+## 7. Placa Arty Z7-20 (cuando llegue)
+
+La Arty Z7-20 expone **dos** canales USB-serie del FT2232H: uno para JTAG y otro
+para UART. Para el laboratorio, la consola de Linux es el canal UART a
+**115200 8N1**; prueba `/dev/ttyUSB0` y `/dev/ttyUSB1` si el primero no imprime.
+Para arrancar PetaLinux, el **jumper de boot mode debe estar en SD**.
 
 El USB no se pasa por RDP ni VNC: se pasa a nivel de QEMU. En
 `vm/launch_vm.sh` hay líneas comentadas. Identifica el FTDI en Fedora:
 
 ```bash
 lsusb | grep -i ftdi
-# PYNQ-Z2 suele ser 0403:6010 (FT2232H) o 0403:6014 (FT232H)
+# Arty Z7-20: 0403:6010 (FT2232H, canales JTAG + UART)
 ```
 
 Añade al array `QEMU`:

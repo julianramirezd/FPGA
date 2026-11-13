@@ -134,7 +134,7 @@ Este documento registra de manera exhaustiva todos los huecos intencionales (`<?
 
 ---
 
-## 6. `vivado/constraints/pynq_c.xdc`
+## 6. `vivado/constraints/arty_z7_20_c.xdc`
 
 1. **Líneas comentadas para Etapa 1:**
    - **Situación:** En el XDC original, las líneas para `sysclk`, `sw[0..1]`, `btn[0..3]` y `tick` estaban comentadas con `#`.

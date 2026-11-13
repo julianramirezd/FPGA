@@ -45,7 +45,7 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ### 4. Mapeo de Restricciones XDC (Etapa 1 vs Etapa 3)
 - **Descripción en la guía:**
-  En `pynq_c.xdc`, los puertos de entrada manual (`sw`, `btn`, `sysclk`) vienen comentados por defecto en el archivo base del docente.
+  En el XDC original (hoy `vivado/constraints/arty_z7_20_c.xdc`), los puertos de entrada manual (`sw`, `btn`, `sysclk`) vienen comentados por defecto en el archivo base del docente.
 - **Análisis:**
   La Etapa 1 requiere estos puertos para probar en la placa el módulo `top_leds`. Por el contrario, la Etapa 3 utiliza el reloj interno de 100 MHz del Zynq (`FCLK_CLK0`) y el control se realiza mediante registros AXI-Lite, de modo que `sysclk`, `sw` y `btn` deben comentarse para evitar errores en `validate_bd_design` o en la implementación de Vivado.
 - **Resolución:**
@@ -70,10 +70,10 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ---
 
-### 7. Pines de `pynq_c.xdc` sin verificar contra el XDC maestro oficial
-- **Descripción:** Las asignaciones de pines (sysclk H16, sw[0..1] M20/M19, led[0..3] R14/P14/N16/M14, btn D19/D20/L20/L19, tick L15) provienen del archivo del docente ("general .xdc for the PYNQ-Z1 board Rev. C").
-- **Análisis:** No se pudo contrastar con el XDC maestro oficial de la PYNQ-Z1: la búsqueda web devolvió HTTP 402 y las URLs probadas en el repositorio PYNQ devuelven 404. En el repositorio no consta otra copia de referencia.
-- **Resolución:** Marcar **pines sin verificar** (requisito de la guía). Los valores son coherentes con el template del repositorio; deben contrastarse contra el XDC oficial (o el Schematic de la placa §"Clock/LEDs/Switches") al disponer de acceso web.
+### 7. Pines del XDC verificados contra el XDC maestro oficial (Arty Z7-20)
+- **Descripción:** Las asignaciones de pines (sysclk H16, sw[0..1] M20/M19, led[0..3] R14/P14/N16/M14, btn D19/D20/L20/L19, tick L15) provienen originalmente del archivo del docente ("general .xdc for the PYNQ-Z1 board Rev. C").
+- **Análisis:** En la migración se contrastaron **todos** contra el XDC oficial de Digilent para la Arty Z7-20 (`Digilent/digilent-xdc` → `Arty-Z7-20-Master.xdc`, Rev.B): coinciden pin a pin. También se verificó la parte (`xc7z020clg400-1`) y la DDR3 (`MT41J256M16 RE-125`) en el board file `digilentinc.com:arty-z7-20:part0:1.0` (`new/board_files/arty-z7-20/A.0/board.xml`).
+- **Resolución:** Pines **verificados documentalmente** (nivel EJECUTADO para la comprobación contra el XDC oficial). Queda pendiente la validación eléctrica en placa (**REQUIERE HARDWARE**). Ver hallazgo #14.
 
 ---
 
@@ -106,7 +106,7 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 
 ---
 
-### 12. Board files de la PYNQ-Z1 inexistentes en Vivado 2022.2; PS7 configurado desde el BSP del docente
+### 12. Board files de la PYNQ-Z1 inexistentes en Vivado 2022.2; PS7 configurado explícitamente (histórico)
 - **Descripción:** El flujo de la guía asume `apply_bd_automation ... apply_board_preset`, es decir, board files de Digilent/PYNQ-Z1 instalados.
 - **Análisis:** En Vivado 2022.2 integrado no aparecen los board files de la PYNQ-Z1 ni vía catálogo (`xhub`, `get_board_parts`), ni vía repo Digilent/vivado-boards (no incluye pynq-z1), ni vía websearch (bloqueado 402/404). Se confirmó que los equivalentes Vivado 2022.2 son solo plataformas Xilinx (VCU/KCU/…), sin pynq-z1.
 - **Resolución:** La configuración completa del PS7 (DDR3, 16 bits, 525 MHz, MT41J256M16, banco 3/fila 15/col 10, UART0 115200 en MIO 14/15, SD0 + CD, QSPI, FCLK0=100 MHz, GP0) se reconstruye desde el `system.xsa` incluido en `PYNQ.../PetaLinuxFiles/pynq_z1.bsp` (configuración del docente para PYNQ-Z1, con la portabilidad exacta de Vivado/Vitis 2022.2 y la guía). Las propiedades validan contra el IP correctmente (orden: `PCW_PRESET_*` → `PCW_MIO_*` → resto, evitando el conflicto USB/QSPI/ENET compartido). El build de prueba confirmó `validate_bd_design` correcto.
@@ -123,4 +123,25 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
   - FPGA `xc7z020clg400-1` → idéntico
   - DDR3 `MT41J256M16 RE-125` → idéntico (la configuración PS7 del `pynq_z1.bsp` es válida para PYNQ-Z2)
   - `sysclk` H16: **PENDIENTE DE VERIFICAR** contra el board preset del PS7 en Vivado (no figura en el `base.xdc` de la Z2 porque el overlay base toma el reloj del PS FCLK; igual que en Z1, se deja marcado como "pines sin verificar" hasta disponer de Vivado + placa).
-- **Resolución:** No es necesario tocar RTL ni el Block Design. Se actualizaron encabezados XDC, `board_part` en `bd_spec.json` y `build_bd.tcl`, y los scripts PetaLinux/overlay al target PYNQ-Z2. El PS7 reconstruido desde el BSP del docente es directamente portable. `verify_bd.py` sigue pasando 150/150 (EJECUTADO).
+- **Resolución:** No fue necesario tocar RTL ni el Block Design. Se actualizaron encabezados XDC, `board_part` en `bd_spec.json` y `build_bd.tcl`, y los scripts PetaLinux/overlay al target PYNQ-Z2. El PS7 reconstruido desde el BSP del docente es directamente portable. `verify_bd.py` pasó 150/150 en esa etapa; tras la migración a Arty Z7-20 pasa **157/157** (EJECUTADO). **Este hallazgo es histórico**: el target actual es la Arty Z7-20 (ver #14).
+
+---
+
+### 14. Migración PYNQ-Z2 → Arty Z7-20: misma parte, mismos pines
+- **Descripción:** El nuevo target es la **Digilent Arty Z7-20**. Se quería saber si el diseño (RTL, IP, BD, apps) seguía siendo válido sin cambios.
+- **Análisis:** La Arty Z7-20 usa exactamente el mismo SoC (`xc7z020clg400-1`) y la misma DDR3 (`MT41J256M16 RE-125`, 16 bits, 525 MHz) que la PYNQ-Z2. Se contrastaron los pines del laboratorio contra `Digilent/digilent-xdc` → `Arty-Z7-20-Master.xdc` (Rev.B): sysclk H16, sw M20/M19, btn D19/D20/L20/L19, led R14/P14/N16/M14 y tick L15 son **idénticos**. El board file de Digilent (`digilentinc.com:arty-z7-20:part0:1.0`) confirma parte y memoria.
+- **Resolución:** No se modificó ni el RTL ni la arquitectura del BD. Se cambiaron target/board_part, nombres de XDC, flujo PetaLinux, overlays y documentación. `verify_bd.py` incluye ahora una sección 0 de identidad de placa y pasa **157/157** (EJECUTADO). La síntesis/bitstream/XSA para Arty queda **SOLO GENERADO** hasta reejecutar Vivado.
+
+---
+
+### 15. No existe BSP de Arty Z7-20 para PetaLinux 2022.2
+- **Descripción:** El flujo original creaba el proyecto PetaLinux desde un `.bsp` (`pynq_z1.bsp`) que contenía la configuración del PS7.
+- **Análisis:** Digilent publica `Digilent/Petalinux-Arty-Z7-20`, pero sus tags son **v2017.4** (y anteriores); no es compatible con PetaLinux 2022.2. La guía usa la versión 2022.2.
+- **Resolución:** Se cambió el flujo a **XSA**: `petalinux-create -t project --template zynq -n arty_z7_20` + `petalinux-config --get-hw-description=<dir_del_xsa>`. El XSA lo exporta Vivado con el bitstream y la configuración completa del PS7. `create_project.sh` conserva la ruta BSP como alternativa si el estudiante consigue uno compatible.
+
+---
+
+### 16. El preset de la Arty Z7-20 desplaza la base de DDR
+- **Descripción:** El `preset.xml` del board file de la Arty Z7-20 define `CONFIG.PCW_DDR_RAM_BASEADDR = 0x00100000` y `HIGHADDR = 0x1FFFFFFF` (511 MB), mientras que el laboratorio y el device tree asumen `0x00000000–0x1FFFFFFF` (512 MB).
+- **Análisis:** Aplicar el preset de la placa sin más cambiaría el mapa de memoria respecto al que esperan las apps, el `reserved-memory` (`0x1C000000–0x1C100000`) y el kernel. No es una limitación eléctrica: la DDR de la Arty Z7-20 empieza en `0x00000000`.
+- **Resolución:** `bd_spec.json` fija explícitamente `PCW_DDR_RAM_BASEADDR=0x00000000` y `PCW_DDR_RAM_HIGHADDR=0x1FFFFFFF`, de modo que el resultado no depende de si los board files están instalados. Si en el futuro se usa el preset sin estas propiedades, hay que revisar el device tree y las direcciones de los buffers.

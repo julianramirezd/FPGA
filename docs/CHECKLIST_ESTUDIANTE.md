@@ -1,52 +1,51 @@
 # docs/CHECKLIST_ESTUDIANTE.md — Orden de ejecución con herramientas disponibles
 
-Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resultado esperado**. Niveles: **[EJECUTADO]** = hecho y verificado en la VM · **[VIVADO]** / **[VITIS]** / **[PETALINUX]** = necesita herramienta AMD (ya instaladas en la VM; pasos realizados) · **[PLACA]** = requiere la PYNQ-Z2 (pendiente).
+Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resultado esperado**. Niveles: **[EJECUTADO]** = hecho y verificado en este equipo · **[VIVADO]** / **[VITIS]** / **[PETALINUX]** = necesita herramienta AMD (versión 2022.2) · **[PLACA]** = requiere la **Arty Z7-20** (pendiente).
 
-> Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2 instalados en la VM `~/VMs/pynq-z2-2022.2/` siguiendo **`docs/INSTALACION_2022.2.md`**; tarjeta PYNQ-Z2 **pendiente**; hardware-USB aún no conectado.
+> Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2 instalados siguiendo **`docs/INSTALACION_2022.2.md`**; board files de la Arty Z7-20 instalados (recomendado); tarjeta Arty Z7-20, cable micro-USB y microSD **pendientes**. Flujo completo: **`docs/MIGRACION_ARTY_Z7_20.md`**.
 
 ## Fase 0 — Salud del repositorio (sin herramientas AMD) ✅ EJECUTADO
 
-1. `python3 vivado/scripts/verify_bd.py` → **150/150 PASS**. **[EJECUTADO]**
+1. `python3 vivado/scripts/verify_bd.py` → **157/157 PASS**. **[EJECUTADO]**
 2. Testbenches GHDL (`ghdl -a/-e/-r --std=08`) → los 5 `SUCCESS`. **[EJECUTADO]**
 3. `python3 petalinux/tests/test_bit2bin.py` → `[ÉXITO]`. **[EJECUTADO]**
 4. Host C: `gcc -O2 -Wall -Wextra -Ipetalinux/app petalinux/app/fpga_ctl.c petalinux/app/main.c -o fsm_demo` → 0 warnings. **[EJECUTADO]**
 5. `dtc -@ -I dts -O dtb -o mi_diseno.dtbo mi_diseno.dts` → `.dtbo` generado. **[EJECUTADO]**
-6. PetaLinux SDK instalado; `petalinux-util --version` OK. **[EJECUTADO]**
+6. `bash -n` + `shellcheck petalinux/scripts/*.sh` → 0 hallazgos. **[EJECUTADO]**
 
-## Fase 1 — Vivado (Etapa 1: RTL puro) — pendiente de ejecución real
+## Fase 1 — Vivado (Etapa 1: RTL puro)
 
-1. Proyecto RTL; añadir `vivado/src/*.vhd` (VHDL-93) y `vivado/constraints/pynq_c.xdc`; top: `top_leds`. **[VIVADO]**
-2. `check_syntax` → sin errores; sintaxis VHDL-93 ya confirmada vía testbenches GHDL y vía BD de la Fase 2/3. **[VIVADO]**
-3. Síntesis → Implementation → Bitstream. Bitstream del BD generado en VM (**0 errores**); RTL `top_leds.vhd` sintetizado como parte del BD. **[VIVADO]**
-4. **[PLACA]** Program Device y prueba con `sw=00/01/10/11` — **pendiente de hardware**.
-5. Evidencia definitiva: capturas aquí (Etapa 1) pendientes en VM; lo que ya está hecho y verificable sin placa es GHDL + BD.
+1. Proyecto RTL; añadir `vivado/src/*.vhd` (VHDL-93) y `vivado/constraints/arty_z7_20_c.xdc`; top: `top_leds`. **[VIVADO]**
+2. Automatizado: `vivado -mode batch -source vivado/scripts/etapa1.tcl` → `check_syntax`, síntesis, implementación y `top_leds.bit`. **[VIVADO] SOLO GENERADO**
+3. **[PLACA]** Program Device (JTAG) y prueba con `sw=00/01/10/11` — **pendiente de hardware**.
 
-## Fase 2 — Vitis + Vivado (Etapa 3 integrada) ✅ EJECUTADO
+## Fase 2 — Vitis + Vivado (Etapa 3 integrada)
 
-1. `vivado -mode batch -source vivado/scripts/build_bd.tcl` en la VM → BD completa (PS7+ interconnects + DMA + FIFO + broadcaster + IP + RTL externo), `validate_bd_design` **OK**; `write_hw_platform -fixed -include_bit` → `~/ProjectVM/hardware_wrapper.xsa`. **[VIVADO] EJECUTADO**
-2. Dominio standalone + freertos10_xilinx en PS7 cortexa9_0; compilación OK (heap ≥ 64 KB, tick 1000 Hz). **[VITIS] EJECUTADO**
-3. App `main_baremetal.elf` compilado en VM. **[VITIS] EJECUTADO** — **[PLACA]** prueba real pendiente.
-4. App `main_freertos.elf` compilado en VM. **[VITIS] EJECUTADO** — **[PLACA]** prueba real pendiente.
+1. `python3 vivado/scripts/generate_bd_tcl.py` y `python3 vivado/scripts/verify_bd.py` (157/157, **[EJECUTADO]**).
+2. `vivado -mode batch -source vivado/scripts/build_bd.tcl` → BD completa (PS7 + interconnects + DMA + FIFO + broadcaster + IP + RTL externo), `validate_bd_design` OK; `write_hw_platform -fixed -include_bit` → `hardware_wrapper.xsa`. **[VIVADO] SOLO GENERADO**
+3. Copiar el XSA a la raíz del repo y ejecutar `xsct vitis/scripts/create_platform.tcl` → plataforma standalone + freertos10_xilinx (heap ≥ 64 KB, tick 1000 Hz). **[VITIS] SOLO GENERADO**
+4. Crear/compilar `main_baremetal.elf` y `main_freertos.elf` en Vitis. **[VITIS] SOLO GENERADO** — **[PLACA]** prueba real pendiente.
 
-## Fase 3 — PetaLinux (Linux embebido) ✅ EJECUTADO (hasta SD, sin placa)
+## Fase 3 — PetaLinux (Linux embebido) desde XSA
 
-1. `petalinux-create -t project -s ~/pynq_z1.bsp -n pynq_z2` → proyecto `pynq_z2` OK. **[PETALINUX] EJECUTADO**
-2. `petalinux-build` → `images/linux/` completo (image.ub, BOOT.BIN, rootfs.tar.gz, u-boot.bin, zynq_fsbl.elf). **[PETALINUX] EJECUTADO**
-3. `petalinux-package --boot --fsbl zynq_fsbl.elf --fpga system.bit --u-boot --force` → **`BOOT.BIN` generado**. **[PETALINUX] EJECUTADO**
-4. Cross-compilar app de Linux con el SDK de PetaLinux: `/home/julian/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -DSIMULATED_HARDWARE fpga_ctl.c main.c -o fsm_demo_arm` → ELF 32-bit ARM, 0 warnings. **[PETALINUX] EJECUTADO**
-5. **[PETALINUX][PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./pynq_z2` — pendiente hardware.
-5. Arrancar PYNQ-Z2 desde SD; sesión UART 115200. **[PLACA]** pendiente.
-6. Cargar overlay Linux: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`. **[PLACA]** pendiente.
-7. `sudo ./fsm_demo` → opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[PLACA]** pendiente.
+1. `WITH_DTSI=1 ./petalinux/scripts/create_project.sh ./hardware_wrapper.xsa arty_z7_20` → crea `./arty_z7_20` e importa el hardware. **[PETALINUX] SOLO GENERADO**
+   - No hay BSP de Arty Z7-20 para PetaLinux 2022.2 (el de Digilent es 2017.4). El script acepta un `.bsp` como alternativa, pero el flujo soportado es XSA.
+2. `./petalinux/scripts/build_project.sh arty_z7_20` → `images/linux/` completo (image.ub, rootfs.tar.gz, u-boot.bin, zynq_fsbl.elf, system.bit, boot.scr). **[PETALINUX] SOLO GENERADO**
+3. `./petalinux/scripts/package_boot.sh arty_z7_20` → **`BOOT.BIN`**. **[PETALINUX] SOLO GENERADO**
+4. Cross-compilar la app Linux con el SDK **sin** `-DSIMULATED_HARDWARE` (esa macro es solo para pruebas en host): `arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -Ipetalinux/app petalinux/app/fpga_ctl.c petalinux/app/main.c -o petalinux/app/fsm_demo_arm`. **[EJECUTADO en host con gcc; cross: SOLO GENERADO]**
+5. **[PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./arty_z7_20` — pendiente hardware.
+6. **[PLACA]** Poner el **jumper de boot en SD**, conectar micro-USB y arrancar; sesión UART **115200 8N1**.
+7. **[PLACA]** Cargar overlay: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`.
+8. **[PLACA]** `sudo ./fsm_demo_arm` → opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**.
 
 ## Fase 6 — Linux embebido: overlay y aplicación final
 
-1. En la placa, copiar `petalinux/scripts/bit2bin.py` + `mi_diseno.bit` (generado por Vivado) y ejecutar `python3 bit2bin.py mi_diseno.bit mi_diseno.bin`. Verificar salida idéntica al flujo de la guía (empieza por `66 55 99 aa`). **[PLACA]** (test con `.bit` sintético ya **[EJECUTABLE-AQUÍ]**).
+1. En la **Arty Z7-20**, copiar `petalinux/scripts/bit2bin.py` + `mi_diseno.bit` (generado por Vivado) y ejecutar `python3 bit2bin.py mi_diseno.bit mi_diseno.bin`. Verificar salida idéntica al flujo de la guía (empieza por `66 55 99 aa`). **[PLACA]** (test con `.bit` sintético ya **[EJECUTADO]**).
 2. `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → espera: `fpga_manager: operating`. **[PLACA]**
    - Si `firmware load ... failed with error -2`: revisa que `firmware-name` en `mi_diseno.dts` == nombre del `.bin` en `/lib/firmware`.
 3. `sudo devmem 0x43C00000` → lee MODE; `sudo devmem 0x43C00000 32 1` → LEDs corren; `sudo devmem 0x43C00000 32 0` → vuelve a IDLE. **[PLACA]**
-4. Compilar app en la placa: `gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo` → sin errores. **[PLACA]**
-5. `sudo ./fsm_demo` (sin argumentos; el overlay ya cargó la PL): opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[PLACA]**
+4. Ejecutar la app ya cross-compilada: `sudo ./fsm_demo_arm` (está en `/home/root/` si se preparó la SD con `sd_prepare.sh`). Alternativa en placa: `gcc -O2 -Wall -I. main.c fpga_ctl.c -o fsm_demo` (si el rootfs incluye compilador). **[PLACA]**
+5. `sudo ./fsm_demo_arm` (sin argumentos; el overlay ya cargó la PL): opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[PLACA]**
 6. Para descargar: `sudo bash petalinux/scripts/unload_overlay.sh` → overlay eliminado de configfs. **[PLACA]**
 
 ## Fase 7 — Documentación de evidencia
