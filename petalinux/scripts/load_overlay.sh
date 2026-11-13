@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Script de carga de Device Tree Overlay y bitstream en PYNQ-Z2 Linux
+# Script de carga de Device Tree Overlay y bitstream en Arty Z7-20 Linux
 # Nivel de verificación: SOLO GENERADO / REQUIERE HARDWARE
 # ==============================================================================
 set -euo pipefail

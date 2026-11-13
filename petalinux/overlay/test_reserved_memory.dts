@@ -3,8 +3,8 @@
 / {
     #address-cells = <1>;
     #size-cells = <1>;
-    model = "PYNQ-Z2 Board";
-    compatible = "digilent,pynq-z2", "xlnx,zynq-7000";
+    model = "Digilent Arty Z7-20";
+    compatible = "digilent,arty-z7-20", "xlnx,zynq-7000";
 
     memory@0 {
         device_type = "memory";
