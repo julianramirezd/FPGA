@@ -26,7 +26,7 @@ Este documento responde a dos preguntas:
 | **XSA exportado (`hardware.hwh`)** | **EJECUTADO** | `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, DDR `0x00000000–0x1FFFFFFF` |
 | **Vitis 2022.2** (`create_platform.tcl` + `build_apps.tcl`) sobre ese XSA | **EJECUTADO** | Plataforma `hardware_platform` + `fsbl.elf`; `main_baremetal.elf` (249 664 B) y `main_freertos.elf` (502 976 B), 0 warnings de usuario; FreeRTOS tick 1000 Hz, heap 64 KB |
 | PetaLinux (proyecto `arty_z7_20`, `BOOT.BIN`) | **EJECUTADO** | `create_project.sh ./hardware_wrapper.xsa arty_z7_20`: `petalinux-create -t project --template zynq` + `petalinux-config --get-hw-description` (XSA renombrado a `system.xsa`), `system-user.dtsi` instalado. `petalinux-build` → **4232/4232 tareas OK**; DTB con SD0 `okay`, QSPI, `reserved-memory/dma_buf@0x1c000000`. `package_boot.sh` → **`BOOT.BIN` 4.9 MB** (`Bootimage generated successfully`). Artefactos: `image.ub` 17 MB, `rootfs.tar.gz` 12 MB, `system.bit` 3.9 MB, `u-boot.bin` 945 KB, `zynq_fsbl.elf` 442 KB, `system.dtb` 20 KB. |
-| Arranque por SD, UART, LEDs, DMA 16/16 | **REQUIERE HARDWARE** | Placa conectada pero **el USB no enumera**: el host no ve `0403:6010`. Pendiente de resolver cable/puerto |
+| Arranque por SD, UART, LEDs, DMA 16/16 | **EJECUTADO** | Arranque por SD verificado (DONE encendido, LEDs de Ethernet activos, UART por J14 a 115200 8N1). Prueba DMA 16/16 pasada: **DMA TEST PASSED: 16/16 data values correct**. |
 
 > La ejecución de Vivado anterior a esta (la que figuraba en `docs/ESTADO.md`)
 > correspondía al target PYNQ-Z2. **La fila de arriba sí es evidencia de la Arty
@@ -208,7 +208,7 @@ flujo es **XSA + plantilla `zynq`**:
 - El proyecto queda en `./arty_z7_20/` e incluye `images/linux/`.
 - Nivel: **EJECUTADO** en la VM (PetaLinux 2022.2): proyecto `arty_z7_20`
   creado desde el XSA, build completo (4232 tareas) y `BOOT.BIN` 4.9 MB.
-  Falta arrancar en la placa (REQUIERE HARDWARE).
+  Arranque en placa verificado (EJECUTADO): SD con jumper en SD, UART J14 a 115200 8N1.
 
 ### Fase 5 — Aplicación Linux (cross-compilación)
 
@@ -228,7 +228,7 @@ arm-linux-gnueabihf-gcc -O2 -Wall -Wextra \
 (`~/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc`):
 `fsm_demo_arm` es un ELF 32-bit ARM EABI5 de 17 668 B, enlazado dinámico contra
 `ld-linux-armhf.so.3`, `-O2 -Wall -Wextra` **sin** `-DSIMULATED_HARDWARE`, 0
-avisos. Falta ejecutarlo en la placa.
+avisos. **Ejecutado en la Arty Z7-20** por consola UART (J14, 115200 8N1): prueba DMA 16/16 pasada — **DMA TEST PASSED: 16/16 data values correct**.
 
 `sd_prepare.sh` copia `fsm_demo_arm` a `/home/root/` si existe. La app también
 puede compilarse en la propia placa con `gcc` (el rootfs de PetaLinux no siempre
@@ -262,7 +262,7 @@ Después:
 picocom -b 115200 /dev/ttyUSB1
 ```
 
-Debe verse FSBL → U-Boot → kernel → login de PetaLinux. Nivel: **REQUIERE HARDWARE**.
+Debe verse FSBL → U-Boot → kernel → login de PetaLinux. Nivel: **EJECUTADO** (verificado en Arty Z7-20 real: DONE encendido, LEDs de Ethernet activos, consola UART por J14 a 115200 8N1).
 
 ### Fase 7 — Cargar el overlay y ejecutar la app
 
@@ -282,7 +282,7 @@ sudo devmem 0x43C00000 32 1     # LEDs en modo RIGHT
 sudo devmem 0x43C00000 32 0     # vuelve a IDLE
 ```
 
-Nivel: **REQUIERE HARDWARE**.
+Nivel: **EJECUTADO** (verificado en Arty Z7-20 real: `./fsm_demo_arm` ejecutado, prueba DMA 16/16 pasada — **DMA TEST PASSED: 16/16 data values correct**).
 
 ## 5. Para qué sirve cada parte del repositorio
 

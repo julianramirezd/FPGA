@@ -33,10 +33,11 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 2. `./petalinux/scripts/build_project.sh arty_z7_20` → `images/linux/` completo (image.ub 17 MB, rootfs.tar.gz 12 MB, u-boot.bin 945 KB, zynq_fsbl.elf 442 KB, system.bit 3.9 MB, boot.scr). **[PETALINUX] EJECUTADO** (4232/4232 tareas).
 3. `./petalinux/scripts/package_boot.sh arty_z7_20` → **`BOOT.BIN`** (4.9 MB, `Bootimage generated successfully`). **[PETALINUX] EJECUTADO**
 4. Cross-compilar la app Linux con el SDK **sin** `-DSIMULATED_HARDWARE` (esa macro es solo para pruebas en host): `arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -Ipetalinux/app petalinux/app/fpga_ctl.c petalinux/app/main.c -o petalinux/app/fsm_demo_arm`. **[EJECUTADO en la VM: ELF ARM 17 668 B, 0 warnings]**
-5. **[PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./arty_z7_20` — pendiente hardware.
-6. **[PLACA]** Poner el **jumper de boot en SD**, conectar micro-USB y arrancar; sesión UART **115200 8N1**.
-7. **[PLACA]** Cargar overlay: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`.
-8. **[PLACA]** `sudo ./fsm_demo_arm` → opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**.
+5. **[PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./arty_z7_20` — **EJECUTADO** (pasos manuales equivalentes en Fedora sobre `/dev/mmcblk0`; SD verificada arrancando en Arty Z7-20).
+6. **[PLACA]** Poner el **jumper de boot en SD**, conectar micro-USB y arrancar; sesión UART **115200 8N1** — **EJECUTADO**.
+7. **[PLACA]** Cargar overlay: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`. **[PLACA]** (no probado aún; requiere `.bin` y `.dtbo` específicos).
+8. **[PLACA]** `sudo ./fsm_demo_arm` → opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos** — **EJECUTADO** (DMA TEST PASSED).
+7. **[PLACA]** Cargar overlay: `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → `fpga0/state=operating`. **[PLACA]** (no probado aún; requiere `.bin` y `.dtbo` específicos).
 
 ## Fase 6 — Linux embebido: overlay y aplicación final
 
@@ -44,8 +45,8 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 2. `sudo bash petalinux/scripts/load_overlay.sh mi_diseno.bin mi_diseno.dtbo` → espera: `fpga_manager: operating`. **[PLACA]**
    - Si `firmware load ... failed with error -2`: revisa que `firmware-name` en `mi_diseno.dts` == nombre del `.bin` en `/lib/firmware`.
 3. `sudo devmem 0x43C00000` → lee MODE; `sudo devmem 0x43C00000 32 1` → LEDs corren; `sudo devmem 0x43C00000 32 0` → vuelve a IDLE. **[PLACA]**
-4. Ejecutar la app ya cross-compilada: `sudo ./fsm_demo_arm` (está en `/home/root/` si se preparó la SD con `sd_prepare.sh`). Alternativa en placa: `gcc -O2 -Wall -I. main.c fpga_ctl.c -o fsm_demo` (si el rootfs incluye compilador). **[PLACA]**
-5. `sudo ./fsm_demo_arm` (sin argumentos; el overlay ya cargó la PL): opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[PLACA]**
+4. Ejecutar la app ya cross-compilada: `sudo ./fsm_demo_arm` (está en `/home/root/` si se preparó la SD con `sd_prepare.sh`). Alternativa en placa: `gcc -O2 -Wall -I. main.c fpga_ctl.c -o fsm_demo` (si el rootfs incluye compilador). **[EJECUTADO]** (ejecutada por UART; DMA 16/16 correcto).
+5. `sudo ./fsm_demo_arm` (sin argumentos; el overlay ya cargó la PL): opciones 1/2/3 (LEDs) y opción 4 → **16/16 correctos**. **[EJECUTADO]** (DMA TEST PASSED: 16/16 data values correct).
 6. Para descargar: `sudo bash petalinux/scripts/unload_overlay.sh` → overlay eliminado de configfs. **[PLACA]**
 
 ## Fase 7 — Documentación de evidencia
