@@ -31,8 +31,7 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 1. `WITH_DTSI=1 ./petalinux/scripts/create_project.sh ./hardware_wrapper.xsa arty_z7_20` → crea `./arty_z7_20` e importa el hardware. **[PETALINUX] EJECUTADO** (XSA renombrado a `system.xsa`, `system-user.dtsi` instalado).
    - No hay BSP de Arty Z7-20 para PetaLinux 2022.2 (el de Digilent es 2017.4). El script acepta un `.bsp` como alternativa, pero el flujo soportado es XSA.
 2. `./petalinux/scripts/build_project.sh arty_z7_20` → `images/linux/` completo (image.ub 17 MB, rootfs.tar.gz 12 MB, u-boot.bin 945 KB, zynq_fsbl.elf 442 KB, system.bit 3.9 MB, boot.scr). **[PETALINUX] EJECUTADO** (4232/4232 tareas).
-3. `./petalinux/scripts/package_boot.sh arty_z7_20` → **`BOOT.BIN`** (4.9 MB, `Bootimage generated successfully`). **[PETALINUX] EJECUTADO**
-   - **Tras añadir el control RGB** hay que regenerar la imagen (o cargar el bitstream nuevo con `sudo ./fsm_demo_arm mi_diseno.bin`): el `BOOT.BIN` anterior no incluye `rgb_led_controller`.
+3. `./petalinux/scripts/package_boot.sh arty_z7_20` → **`BOOT.BIN`** (4.9 MB, `Bootimage generated successfully`). **[PETALINUX] EJECUTADO** (regenerado con el XSA actualizado, incluye `rgb_led_controller`).
 4. Cross-compilar la app Linux con el SDK **sin** `-DSIMULATED_HARDWARE` (esa macro es solo para pruebas en host): `arm-linux-gnueabihf-gcc -O2 -Wall -Wextra -Ipetalinux/app petalinux/app/fpga_ctl.c petalinux/app/main.c -o petalinux/app/fsm_demo_arm`. **[EJECUTADO en la VM: ELF ARM 17 868 B, 0 warnings]**
 5. **[PLACA]** Preparar SD **solo tras identificar `/dev/sdX` y con autorización**: `sudo bash petalinux/scripts/sd_prepare.sh /dev/sdX ./arty_z7_20` — **EJECUTADO** (pasos manuales equivalentes en Fedora sobre `/dev/mmcblk0`; SD verificada arrancando en Arty Z7-20).
 6. **[PLACA]** Poner el **jumper de boot en SD**, conectar micro-USB y arrancar; sesión UART **115200 8N1** — **EJECUTADO**.

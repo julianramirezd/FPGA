@@ -83,12 +83,10 @@ generado por Vivado para la Arty (board `part0:1.1`).
 | Cross-compilación `arm-linux-gnueabihf-gcc` | **EJECUTADO** (VM) | `fsm_demo_arm` ELF ARM EABI5 de 17 868 B, GCC 11.2.0 de Vitis, `-O2 -Wall -Wextra` **sin** `-DSIMULATED_HARDWARE`, 0 avisos. Ejecutado en placa Arty Z7-20 por consola UART con resultado DMA 16/16 correcto. |
 | Prueba DMA bajo Linux 16/16 | **EJECUTADO** | **16/16 correctos** en Arty Z7-20 real. |
 
-> **Nota (control RGB):** el `BOOT.BIN` de PetaLinux generado en la sesión anterior
-> no contiene el `system.bit` con `rgb_led_controller`. Para desplegar el control
-> RGB en Linux hay dos opciones: regenerar la imagen (`create_project.sh` →
-> `build_project.sh` → `package_boot.sh` con el XSA nuevo) o cargar el bitstream
-> nuevo en runtime con `sudo ./fsm_demo_arm mi_diseno.bin` (usa `fpga_manager`).
-> La app Linux ya incluye las opciones 5/6/7.
+> **Nota (control RGB):** el `BOOT.BIN` se regeneró con el XSA actualizado
+> (incluye `rgb_led_controller`) el 16-11-2026 (`arty_z7_20/images/linux/BOOT.BIN`,
+> 4.9 MB). La app Linux se cross-compila por separado (`fsm_demo_arm`, 17868 B)
+> y se copia a `/home/root/` al preparar la SD.
 
 ## Documentación
 
