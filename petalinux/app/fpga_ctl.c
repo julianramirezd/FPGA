@@ -108,6 +108,39 @@ void fsm_set_mode(uint32_t mode)   { wr(fsm, 0x00, mode); }
 void fsm_set_value(uint32_t value) { wr(fsm, 0x04, value); }
 
 /* ---------------------------------------------------------
+ * RGB LEDs (LD4 and LD5)
+ * 0x08: half-period in ms (1..40000)
+ * 0x0C: [2:0] LD4 (bit0=R, bit1=G, bit2=B),
+ *       [5:3] LD5 (bit3=R, bit4=G, bit5=B), [8] enable
+ * --------------------------------------------------------- */
+void fsm_set_rgb_period(uint32_t ms)
+{
+    if (ms == 0U) ms = 1U;
+    if (ms > FSM_RGB_PERIOD_MAX) ms = FSM_RGB_PERIOD_MAX;
+    wr(fsm, FSM_RGB_PERIOD_REG, ms);
+}
+
+void fsm_set_rgb_color(uint32_t color)
+{
+    uint32_t reg = rd(fsm, FSM_RGB_COLOR_REG);
+    reg &= ~FSM_RGB_COLOR_MASK;
+    reg |= (color & FSM_RGB_COLOR_MASK);
+    reg |= FSM_RGB_ENABLE_MASK;
+    wr(fsm, FSM_RGB_COLOR_REG, reg);
+}
+
+void fsm_set_rgb_enable(int enable)
+{
+    uint32_t reg = rd(fsm, FSM_RGB_COLOR_REG);
+    if (enable) {
+        reg |= FSM_RGB_ENABLE_MASK;
+    } else {
+        reg &= ~FSM_RGB_ENABLE_MASK;
+    }
+    wr(fsm, FSM_RGB_COLOR_REG, reg);
+}
+
+/* ---------------------------------------------------------
  * DMA
  * --------------------------------------------------------- */
 uint32_t *dma_tx_buf(void) { return (uint32_t *)txb; }

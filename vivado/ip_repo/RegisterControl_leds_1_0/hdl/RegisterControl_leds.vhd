@@ -18,6 +18,9 @@ entity RegisterControl_leds is
 		-- Users to add ports here
         mode : out std_logic_vector(2 downto 0);
         val  : out std_logic_vector(3 downto 0);
+        rgb_period : out std_logic_vector(15 downto 0);
+        rgb_color  : out std_logic_vector(5 downto 0);
+        rgb_enable : out std_logic;
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -58,6 +61,9 @@ architecture arch_imp of RegisterControl_leds is
 		port (
 		mode : out std_logic_vector(2 downto 0);
         val  : out std_logic_vector(3 downto 0);
+        rgb_period : out std_logic_vector(15 downto 0);
+        rgb_color  : out std_logic_vector(5 downto 0);
+        rgb_enable : out std_logic;
 		S_AXI_ACLK	: in std_logic;
 		S_AXI_ARESETN	: in std_logic;
 		S_AXI_AWADDR	: in std_logic_vector(C_S_AXI_ADDR_WIDTH-1 downto 0);
@@ -93,6 +99,9 @@ RegisterControl_leds_slave_lite_v1_0_S00_AXI_inst : RegisterControl_leds_slave_l
 	port map (
 	    mode => mode,
 	    val => val,
+	    rgb_period => rgb_period,
+	    rgb_color  => rgb_color,
+	    rgb_enable => rgb_enable,
 		S_AXI_ACLK	=> s00_axi_aclk,
 		S_AXI_ARESETN	=> s00_axi_aresetn,
 		S_AXI_AWADDR	=> s00_axi_awaddr,

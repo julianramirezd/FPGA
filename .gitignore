@@ -5,6 +5,7 @@ work-obj08.cf
 e~*.o
 /top_leds
 /tb_*
+/vivado/tb_*
 /registercontrol_leds_v1_0
 abc.history
 

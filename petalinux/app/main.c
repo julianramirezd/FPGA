@@ -79,6 +79,9 @@ int main(int argc, char **argv)
         printf("2 - Drift left\n");
         printf("3 - Show VALUE on the LEDs\n");
         printf("4 - FIFO + DMA test\n");
+        printf("5 - Set RGB color (0-7, R=1 G=2 B=4)\n");
+        printf("6 - Set RGB blink half-period (ms, 1-40000)\n");
+        printf("7 - Turn RGB LEDs off\n");
         printf("9 - Exit\n");
         printf("==============================\n");
         if (read_uint("Select: ", &cmd)) break;
@@ -93,6 +96,27 @@ int main(int argc, char **argv)
             fsm_set_mode(FSM_VALUE);
             break;
         case 4: dma_test(); break;
+        case 5:
+            if (read_uint("Color 0-7 (R=1 G=2 B=4): ", &v)) break;
+            if (v > 7) {
+                printf("Invalid color. Use 0-7.\n");
+            } else {
+                /* Same color on LD4 and LD5. */
+                fsm_set_rgb_color(v | (v << 3));
+                printf("RGB color = 0x%02X (LD4 and LD5)\n", v | (v << 3));
+            }
+            break;
+        case 6:
+            if (read_uint("Half-period in ms (1-40000): ", &v)) break;
+            if (v == 0) v = 1;
+            if (v > FSM_RGB_PERIOD_MAX) v = FSM_RGB_PERIOD_MAX;
+            fsm_set_rgb_period(v);
+            printf("RGB half-period = %u ms\n", v);
+            break;
+        case 7:
+            fsm_set_rgb_enable(0);
+            printf("RGB LEDs off\n");
+            break;
         case 9: fsm_set_mode(FSM_IDLE); hw_close(); return 0;
         default: printf("Invalid command\n");
         }

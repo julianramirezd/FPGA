@@ -34,6 +34,7 @@ add_files -norecurse {
     ./vivado/src/tick_generator.vhd
     ./vivado/src/fsm_controller.vhd
     ./vivado/src/stream_transform.vhd
+    ./vivado/src/rgb_led_controller.vhd
 }
 update_compile_order -fileset sources_1
 
@@ -192,9 +193,14 @@ puts "==> Creando celda de módulo RTL tick_generator_0 (tick_generator)..."
 create_bd_cell -type module -reference tick_generator tick_generator_0
 set_property -dict [list CONFIG.CLK_FREQ_HZ {100000000} CONFIG.HALF_PERIOD_MS {125}] [get_bd_cells tick_generator_0]
 
+puts "==> Creando celda de módulo RTL rgb_led_controller_0 (rgb_led_controller)..."
+create_bd_cell -type module -reference rgb_led_controller rgb_led_controller_0
+set_property -dict [list CONFIG.CLK_FREQ_HZ {100000000} CONFIG.MAX_PERIOD_MS {40000}] [get_bd_cells rgb_led_controller_0]
+
 # 2. Creación de puertos externos
 create_bd_port -dir O -from 3 -to 0 led
-create_bd_port -dir O tick
+create_bd_port -dir O -from 2 -to 0 rgb_led4
+create_bd_port -dir O -from 2 -to 0 rgb_led5
 
 # 3. Conexiones de interfaces AXI / AXI-Stream
 connect_bd_intf_net [get_bd_intf_pins processing_system7_0/M_AXI_GP0] [get_bd_intf_pins ps7_0_axi_periph/S00_AXI]
@@ -214,12 +220,17 @@ connect_bd_intf_net [get_bd_intf_pins fifo_generator_1/M_AXIS] [get_bd_intf_pins
 # 4. Conexiones de señales discretas (Nets)
 connect_bd_net [get_bd_pins RegisterControl_leds_0/mode] [get_bd_pins fsm_controller_0/mode]
 connect_bd_net [get_bd_pins RegisterControl_leds_0/val] [get_bd_pins fsm_controller_0/val]
-connect_bd_net [get_bd_pins tick_generator_0/tick] [get_bd_pins fsm_controller_0/tick] [get_bd_ports tick]
+connect_bd_net [get_bd_pins tick_generator_0/tick] [get_bd_pins fsm_controller_0/tick]
 connect_bd_net [get_bd_pins fsm_controller_0/leds] [get_bd_ports led]
+connect_bd_net [get_bd_pins RegisterControl_leds_0/rgb_period] [get_bd_pins rgb_led_controller_0/period_ms]
+connect_bd_net [get_bd_pins RegisterControl_leds_0/rgb_color] [get_bd_pins rgb_led_controller_0/color]
+connect_bd_net [get_bd_pins RegisterControl_leds_0/rgb_enable] [get_bd_pins rgb_led_controller_0/enable]
+connect_bd_net [get_bd_pins rgb_led_controller_0/rgb_led4] [get_bd_ports rgb_led4]
+connect_bd_net [get_bd_pins rgb_led_controller_0/rgb_led5] [get_bd_ports rgb_led5]
 
 # 5. Redes de Reloj y Reset
 # Fuente de reloj PS FCLK_CLK0 (100 MHz)
-connect_bd_net [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] [get_bd_pins processing_system7_0/S_AXI_GP0_ACLK] [get_bd_pins ps7_0_axi_periph/ACLK] [get_bd_pins ps7_0_axi_periph/S00_ACLK] [get_bd_pins ps7_0_axi_periph/M00_ACLK] [get_bd_pins ps7_0_axi_periph/M01_ACLK] [get_bd_pins ps7_0_axi_periph/M02_ACLK] [get_bd_pins axi_mem_intercon/ACLK] [get_bd_pins axi_mem_intercon/S00_ACLK] [get_bd_pins axi_mem_intercon/S01_ACLK] [get_bd_pins axi_mem_intercon/M00_ACLK] [get_bd_pins rst_ps7_0_100M/slowest_sync_clk] [get_bd_pins RegisterControl_leds_0/s00_axi_aclk] [get_bd_pins axi_dma_reception/s_axi_lite_aclk] [get_bd_pins axi_dma_reception/m_axi_mm2s_aclk] [get_bd_pins axi_dma_transmission/s_axi_lite_aclk] [get_bd_pins axi_dma_transmission/m_axi_s2mm_aclk] [get_bd_pins fifo_generator_0/s_aclk] [get_bd_pins axis_broadcaster_0/aclk] [get_bd_pins stream_transform_0/aclk] [get_bd_pins fifo_generator_1/s_aclk] [get_bd_pins fsm_controller_0/clk] [get_bd_pins tick_generator_0/clk]
+connect_bd_net [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] [get_bd_pins processing_system7_0/S_AXI_GP0_ACLK] [get_bd_pins ps7_0_axi_periph/ACLK] [get_bd_pins ps7_0_axi_periph/S00_ACLK] [get_bd_pins ps7_0_axi_periph/M00_ACLK] [get_bd_pins ps7_0_axi_periph/M01_ACLK] [get_bd_pins ps7_0_axi_periph/M02_ACLK] [get_bd_pins axi_mem_intercon/ACLK] [get_bd_pins axi_mem_intercon/S00_ACLK] [get_bd_pins axi_mem_intercon/S01_ACLK] [get_bd_pins axi_mem_intercon/M00_ACLK] [get_bd_pins rst_ps7_0_100M/slowest_sync_clk] [get_bd_pins RegisterControl_leds_0/s00_axi_aclk] [get_bd_pins axi_dma_reception/s_axi_lite_aclk] [get_bd_pins axi_dma_reception/m_axi_mm2s_aclk] [get_bd_pins axi_dma_transmission/s_axi_lite_aclk] [get_bd_pins axi_dma_transmission/m_axi_s2mm_aclk] [get_bd_pins fifo_generator_0/s_aclk] [get_bd_pins axis_broadcaster_0/aclk] [get_bd_pins stream_transform_0/aclk] [get_bd_pins fifo_generator_1/s_aclk] [get_bd_pins fsm_controller_0/clk] [get_bd_pins tick_generator_0/clk] [get_bd_pins rgb_led_controller_0/clk]
 
 # Conexión Reset Crudo: FCLK_RESET0_N -> rst_ps7_0_100M/ext_reset_in
 connect_bd_net [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst_ps7_0_100M/ext_reset_in]
@@ -228,7 +239,7 @@ connect_bd_net [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst
 connect_bd_net [get_bd_pins rst_ps7_0_100M/interconnect_aresetn] [get_bd_pins ps7_0_axi_periph/ARESETN] [get_bd_pins axi_mem_intercon/ARESETN]
 
 # Reset de periféricos (peripheral_aresetn)
-connect_bd_net [get_bd_pins rst_ps7_0_100M/peripheral_aresetn] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/M02_ARESETN] [get_bd_pins axi_mem_intercon/S00_ARESETN] [get_bd_pins axi_mem_intercon/S01_ARESETN] [get_bd_pins axi_mem_intercon/M00_ARESETN] [get_bd_pins RegisterControl_leds_0/s00_axi_aresetn] [get_bd_pins axi_dma_reception/axi_resetn] [get_bd_pins axi_dma_transmission/axi_resetn] [get_bd_pins fifo_generator_0/s_aresetn] [get_bd_pins axis_broadcaster_0/aresetn] [get_bd_pins stream_transform_0/aresetn] [get_bd_pins fifo_generator_1/s_aresetn] [get_bd_pins fsm_controller_0/rst] [get_bd_pins tick_generator_0/rst]
+connect_bd_net [get_bd_pins rst_ps7_0_100M/peripheral_aresetn] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/M02_ARESETN] [get_bd_pins axi_mem_intercon/S00_ARESETN] [get_bd_pins axi_mem_intercon/S01_ARESETN] [get_bd_pins axi_mem_intercon/M00_ARESETN] [get_bd_pins RegisterControl_leds_0/s00_axi_aresetn] [get_bd_pins axi_dma_reception/axi_resetn] [get_bd_pins axi_dma_transmission/axi_resetn] [get_bd_pins fifo_generator_0/s_aresetn] [get_bd_pins axis_broadcaster_0/aresetn] [get_bd_pins stream_transform_0/aresetn] [get_bd_pins fifo_generator_1/s_aresetn] [get_bd_pins fsm_controller_0/rst] [get_bd_pins tick_generator_0/rst] [get_bd_pins rgb_led_controller_0/rst]
 
 # 6. Asignación del Mapa de Direcciones (Address Editor)
 #    Con esta configuración del PS7, el asignador de Vivado coloca los

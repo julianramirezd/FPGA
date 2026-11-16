@@ -77,6 +77,26 @@ begin
         wait for 2 * CLK_PERIOD;
 
         -- -------------------------------------------------------------
+        -- Test Mode 1 from reset: RIGHT must start with one LED on,
+        -- not remain at 0000.
+        -- -------------------------------------------------------------
+        mode <= "001";
+        wait until rising_edge(clk);
+        pulse_tick(tick, clk);
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        assert leds = "0001" report "Error: Mode 1 RIGHT did not start from 0000" severity failure;
+
+        -- Return to IDLE and verify the normal IDLE value before the
+        -- original RIGHT sequence continues below.
+        mode <= "000";
+        wait until rising_edge(clk);
+        pulse_tick(tick, clk);
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        assert leds = "0001" report "Error: Mode 0 IDLE failed" severity failure;
+
+        -- -------------------------------------------------------------
         -- Test Mode 0: IDLE (Expect "0001" on rising edge of tick)
         -- -------------------------------------------------------------
         mode <= "000";
@@ -182,6 +202,20 @@ begin
         assert leds = "1100" report "Error: Mode 4 DMA failed, expected 1100 (low nibble of 0x...C)" severity failure;
 
         s_axis_tvalid <= '0';
+
+        -- -------------------------------------------------------------
+        -- Test Mode 2 from reset: LEFT must also start with one LED on.
+        -- -------------------------------------------------------------
+        rst <= '0';
+        wait for 2 * CLK_PERIOD;
+        wait until falling_edge(clk);
+        rst <= '1';
+        mode <= "010";
+        wait until rising_edge(clk);
+        pulse_tick(tick, clk);
+        wait until rising_edge(clk);
+        wait for 1 ns;
+        assert leds = "0001" report "Error: Mode 2 LEFT did not start from 0000" severity failure;
 
         report "SUCCESS: tb_fsm_controller passed all modes and handshake checks.";
         sim_done <= true;

@@ -15,9 +15,11 @@ PYNQ-Z1/PYNQ-Z2 a la **Digilent Arty Z7-20** (`xc7z020clg400-1`).
 ## Estado en una línea
 
 RTL, testbenches, verificador del Block Design, overlays y app Linux están
-verificados en este equipo (**157/157** comprobaciones, 5/5 testbenches GHDL).
+verificados en este equipo (**179/179** comprobaciones, 6/6 testbenches GHDL).
 La síntesis/bitstream para la Arty Z7-20, el `BOOT.BIN` de PetaLinux y la
-ejecución en placa están **pendientes** (SOLO GENERADO / REQUIERE HARDWARE).
+ejecución en placa también se han ejecutado; incluye control por AXI-Lite de
+los LEDs RGB LD4/LD5 (color y semiperiodo de parpadeo). Ver
+[`docs/ESTADO.md`](docs/ESTADO.md).
 
 ## Estructura
 

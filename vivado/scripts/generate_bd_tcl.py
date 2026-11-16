@@ -53,6 +53,7 @@ def generate_tcl(spec_path, output_tcl_path):
     lines.append("    ./vivado/src/tick_generator.vhd")
     lines.append("    ./vivado/src/fsm_controller.vhd")
     lines.append("    ./vivado/src/stream_transform.vhd")
+    lines.append("    ./vivado/src/rgb_led_controller.vhd")
     lines.append("}")
     lines.append("update_compile_order -fileset sources_1\n")
 
@@ -140,7 +141,8 @@ def generate_tcl(spec_path, output_tcl_path):
         "stream_transform_0/aclk",
         "fifo_generator_1/s_aclk",
         "fsm_controller_0/clk",
-        "tick_generator_0/clk"
+        "tick_generator_0/clk",
+        "rgb_led_controller_0/clk"
     ]
     clk_pins_str = " ".join([f"[get_bd_pins {p}]" for p in clk_pins])
     lines.append(f"connect_bd_net [get_bd_pins {spec['clock']['source']}] {clk_pins_str}\n")
@@ -168,7 +170,8 @@ def generate_tcl(spec_path, output_tcl_path):
         "stream_transform_0/aresetn",
         "fifo_generator_1/s_aresetn",
         "fsm_controller_0/rst",
-        "tick_generator_0/rst"
+        "tick_generator_0/rst",
+        "rgb_led_controller_0/rst"
     ]
     rst_pins_str = " ".join([f"[get_bd_pins {p}]" for p in rst_pins])
     lines.append(f"connect_bd_net [get_bd_pins {spec['reset']['peripheral_aresetn']}] {rst_pins_str}\n")

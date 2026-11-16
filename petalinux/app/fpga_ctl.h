@@ -28,6 +28,17 @@ void hw_close(void);
 void fsm_set_mode(uint32_t mode);
 void fsm_set_value(uint32_t value);
 
+/* RGB LEDs (Arty Z7-20: LD4 and LD5) */
+#define FSM_RGB_PERIOD_REG    0x08U
+#define FSM_RGB_COLOR_REG     0x0CU
+#define FSM_RGB_PERIOD_MAX    40000U
+#define FSM_RGB_COLOR_MASK    0x0000003FU
+#define FSM_RGB_ENABLE_MASK   0x00000100U
+
+void fsm_set_rgb_period(uint32_t ms);
+void fsm_set_rgb_color(uint32_t color);   /* bit0=R, bit1=G, bit2=B (LD4); bit3=R, bit4=G, bit5=B (LD5) */
+void fsm_set_rgb_enable(int enable);
+
 /* DMA */
 uint32_t *dma_tx_buf(void);
 uint32_t *dma_rx_buf(void);

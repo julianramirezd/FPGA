@@ -145,3 +145,22 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 - **Descripción:** El `preset.xml` del board file de la Arty Z7-20 define `CONFIG.PCW_DDR_RAM_BASEADDR = 0x00100000` y `HIGHADDR = 0x1FFFFFFF` (511 MB), mientras que el laboratorio y el device tree asumen `0x00000000–0x1FFFFFFF` (512 MB).
 - **Análisis:** Aplicar el preset de la placa sin más cambiaría el mapa de memoria respecto al que esperan las apps, el `reserved-memory` (`0x1C000000–0x1C100000`) y el kernel. No es una limitación eléctrica: la DDR de la Arty Z7-20 empieza en `0x00000000`.
 - **Resolución:** `bd_spec.json` fija explícitamente `PCW_DDR_RAM_BASEADDR=0x00000000` y `PCW_DDR_RAM_HIGHADDR=0x1FFFFFFF`, de modo que el resultado no depende de si los board files están instalados. Si en el futuro se usa el preset sin estas propiedades, hay que revisar el device tree y las direcciones de los buffers.
+
+---
+
+### 17. LEDs LD2/LD3 "no encienden": el diseño está verificado correcto (diagnóstico)
+- **Descripción:** Tras ejecutar la app en la Arty Z7-20, los LEDs verdes LD0/LD1 responden al programa pero LD2/LD3 aparentemente no. Hipótesis inicial: error de `PACKAGE_PIN` en el XDC para `led[2]`/`led[3]`.
+- **Análisis (EJECUTADO, Vivado 2022.2 en la VM sobre `hardware_wrapper_routed.dcp`):**
+  1. El XDC del repo coincide **exactamente** con `Arty-Z7-20-Master.xdc` oficial de Digilent: `led[0]=R14, led[1]=P14, led[2]=N16, led[3]=M14` (misma equivalencia que la PYNQ-Z2, ver hallazgo 14). No hay error de pines.
+  2. En el diseño **routed** los 4 puertos tienen el `PACKAGE_PIN` correcto (`led[3]=M14` bank 35, `led[2]=N16` bank 35, `led[1]=P14` bank 34, `led[0]=R14` bank 34).
+  3. Los 4 bits de `led_reg` del `fsm_controller` existen y están conectados a sus OBUF: `led[0]` ← `led_reg_reg[0]/Q`, `led[1]` ← réplica de fanout `led_reg_reg[1]_lopt_replica/Q`, `led[2]` ← `led_reg_reg[2]_lopt_replica/Q`, `led[3]` ← `led_reg_reg[3]/Q`.
+  4. El RTL (`fsm_controller.vhd`), el IP (`RegisterControl_leds`: `mode[2:0]`, `val[3:0]`) y el BD (`create_bd_port led [3:0]`) usan 4 bits.
+  5. `LED4_B` (L15, azul) parpadeando era el `tick_generator` **por diseño** en el bitstream de esa prueba; `LED5` no estaba conectado. Con el control RGB añadido después, `LED4`/`LED5` pasan a ser salidas de `rgb_led_controller` y el `tick` solo alimenta al `fsm_controller`.
+- **Resolución:** No hay nada que corregir en Vivado/Vitis: el bitstream es correcto. La verificación en placa pendiente es funcional (modo VALUE con `val=15` debe encender los 4 LEDs; modo RIGHT/LEFT debe recorrer los 4). Si con `val=15` LD2/LD3 siguen apagados, la causa sería física (placa), no de diseño. Nota: durante el test DMA los patrones en LED son `6,0,8,2` (cada 250 ms), donde LD2 solo se enciende en la fase `6` y LD3 en la fase `8`; una observación rápida puede dar la impresión de que "no funcionan".
+
+---
+
+### 18. El multiplicador del periodo RGB no cumplía timing a 100 MHz
+- **Descripción:** La primera implementación con `rgb_led_controller` cerró con **WNS = -0.440 ns** (TNS -10.955), aunque el resto del diseño ya cumplía. El camino crítico iba de `slv_reg2[8]` (registro AXI del semiperiodo) al enable/reset del contador de 32 bits, pasando por la multiplicación `CLK_PER_MS * period_ms` y la comparación `counter >= period_cycles - 1` en el mismo ciclo.
+- **Análisis (EJECUTADO, Vivado 2022.2, `hardware_wrapper_timing_summary_routed.rpt`):** 10 niveles lógicos (4 CARRY4 + 1 DSP48E1 + LUTs) y 9.799 ns de retardo de datos para un requisito de 10 ns. El DSP de la multiplicación y el restador/comparador de 32 bits quedaban encadenados de forma combinacional.
+- **Resolución:** Se registran `period_cycles` y `period_limit` (`period_limit = period_cycles - 1`) en un proceso síncrono. La multiplicación queda en un camino corto registro→DSP→registro y el contador solo compara contra un límite ya registrado. Resultado de la nueva implementación: **WNS +2.383 ns, TNS 0.000, WHS +0.041, 0 endpoints incumplidos**. El testbench `tb_rgb_led_controller` sigue pasando (incluye cambio de periodo, `period_ms=0` y saturación).

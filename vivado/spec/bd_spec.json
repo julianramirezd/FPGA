@@ -104,6 +104,13 @@
         "CLK_FREQ_HZ": "100000000",
         "HALF_PERIOD_MS": "125"
       }
+    },
+    "rgb_led_controller_0": {
+      "module_ref": "rgb_led_controller",
+      "parameters": {
+        "CLK_FREQ_HZ": "100000000",
+        "MAX_PERIOD_MS": "40000"
+      }
     }
   },
   "interface_connections": [
@@ -176,14 +183,43 @@
     {
       "from": "tick_generator_0/tick",
       "to": [
-        "fsm_controller_0/tick",
-        "tick"
+        "fsm_controller_0/tick"
       ]
     },
     {
       "from": "fsm_controller_0/leds",
       "to": [
         "led"
+      ]
+    },
+    {
+      "from": "RegisterControl_leds_0/rgb_period",
+      "to": [
+        "rgb_led_controller_0/period_ms"
+      ]
+    },
+    {
+      "from": "RegisterControl_leds_0/rgb_color",
+      "to": [
+        "rgb_led_controller_0/color"
+      ]
+    },
+    {
+      "from": "RegisterControl_leds_0/rgb_enable",
+      "to": [
+        "rgb_led_controller_0/enable"
+      ]
+    },
+    {
+      "from": "rgb_led_controller_0/rgb_led4",
+      "to": [
+        "rgb_led4"
+      ]
+    },
+    {
+      "from": "rgb_led_controller_0/rgb_led5",
+      "to": [
+        "rgb_led5"
       ]
     }
   ],
@@ -193,8 +229,15 @@
       "left": 3,
       "right": 0
     },
-    "tick": {
-      "direction": "O"
+    "rgb_led4": {
+      "direction": "O",
+      "left": 2,
+      "right": 0
+    },
+    "rgb_led5": {
+      "direction": "O",
+      "left": 2,
+      "right": 0
     }
   },
   "address_map": [

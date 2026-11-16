@@ -31,7 +31,7 @@ set core [ipx::current_core]
 set_property name $ip_name $core
 set_property version $ip_version $core
 set_property display_name "RegisterControl_leds_v1_0" $core
-set_property description "AXI4-Lite Slave Peripheral for FSM Mode and Value Control" $core
+set_property description "AXI4-Lite Slave Peripheral for FSM Mode/Value and RGB LED color/period control" $core
 
 # Inferencia automática de interfaces de bus (S00_AXI, aclk, aresetn)
 ipx::infer_bus_interfaces xilinx.com:interface:aximm_rtl:1.0 $core

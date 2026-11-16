@@ -72,14 +72,22 @@ begin
                             led_reg <= "0001";
 
                         when RIGHT =>
-                            if led_reg = "1000" then
+                            -- Si se entra en RIGHT desde reset (led_reg=0000),
+                            -- arrancar con un LED encendido; si no, el
+                            -- corrimiento de ceros dejaria los LEDs apagados.
+                            if led_reg = "0000" then
+                                led_reg <= "0001";
+                            elsif led_reg = "1000" then
                                 led_reg <= "0001";
                             else
                                 led_reg <= led_reg(2 downto 0) & '0';
                             end if;
 
                         when LEFT =>
-                            if led_reg = "0001" then
+                            -- Mismo arranque seguro que en RIGHT.
+                            if led_reg = "0000" then
+                                led_reg <= "0001";
+                            elsif led_reg = "0001" then
                                 led_reg <= "1000";
                             else
                                 led_reg <= '0' & led_reg(3 downto 1);

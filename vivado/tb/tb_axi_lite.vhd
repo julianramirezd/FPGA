@@ -16,6 +16,11 @@ architecture Behavioral of tb_axi_lite is
     signal mode : std_logic_vector(2 downto 0);
     signal val  : std_logic_vector(3 downto 0);
 
+    -- Outputs from IP to RGB LED controller
+    signal rgb_period : std_logic_vector(15 downto 0);
+    signal rgb_color  : std_logic_vector(5 downto 0);
+    signal rgb_enable : std_logic;
+
     -- AXI-Lite write address channel
     signal awaddr  : std_logic_vector(C_S_AXI_ADDR_WIDTH-1 downto 0) := (others => '0');
     signal awprot  : std_logic_vector(2 downto 0) := "000";
@@ -141,6 +146,9 @@ begin
         port map (
             mode            => mode,
             val             => val,
+            rgb_period      => rgb_period,
+            rgb_color       => rgb_color,
+            rgb_enable      => rgb_enable,
             s00_axi_aclk    => aclk,
             s00_axi_aresetn => aresetn,
             s00_axi_awaddr  => awaddr,
@@ -184,6 +192,9 @@ begin
         wait for 3 * CLK_PERIOD;
         assert mode = "000" report "Error: initial mode should be 000" severity failure;
         assert val  = "0000" report "Error: initial val should be 0000" severity failure;
+        assert rgb_period = x"0000" report "Error: initial rgb_period should be 0" severity failure;
+        assert rgb_color  = "000000" report "Error: initial rgb_color should be 0" severity failure;
+        assert rgb_enable = '0' report "Error: initial rgb_enable should be 0" severity failure;
 
         wait until falling_edge(aclk);
         aresetn <= '1';
@@ -234,7 +245,47 @@ begin
         -- Upper bytes should remain 00 because WSTRB was 0001
         assert rdata_v = x"00000004" report "Error: WSTRB failed, upper bytes were overwritten" severity failure;
 
-        report "SUCCESS: tb_axi_lite passed all AXI-Lite read/write, strobe, and OKAY response tests.";
+        -- -------------------------------------------------------------
+        -- Test 4: RGB period at offset 0x08
+        -- -------------------------------------------------------------
+        report "Writing RGB_PERIOD = 500 ms (offset 0x08)...";
+        axi_write("1000", x"000001F4", "1111", aclk,
+                  awaddr, awvalid, awready,
+                  wdata, wstrb, wvalid, wready,
+                  bresp, bvalid, bready);
+        wait for 1 ns;
+        assert rgb_period = x"01F4" report "Error: rgb_period did not update to 500" severity failure;
+
+        axi_read("1000", aclk, araddr, arvalid, arready, rdata, rresp, rvalid, rready, rdata_v);
+        assert rdata_v = x"000001F4" report "Error: read back from offset 0x08 failed" severity failure;
+
+        -- -------------------------------------------------------------
+        -- Test 5: RGB color + enable at offset 0x0C
+        --   color = 0x2D (LD4=R+B, LD5=R+B), enable = bit 8
+        -- -------------------------------------------------------------
+        report "Writing RGB_COLOR = 0x2D + enable (offset 0x0C)...";
+        axi_write("1100", x"0000012D", "1111", aclk,
+                  awaddr, awvalid, awready,
+                  wdata, wstrb, wvalid, wready,
+                  bresp, bvalid, bready);
+        wait for 1 ns;
+        assert rgb_color = "101101" report "Error: rgb_color did not update to 0x2D" severity failure;
+        assert rgb_enable = '1' report "Error: rgb_enable did not set" severity failure;
+
+        axi_read("1100", aclk, araddr, arvalid, arready, rdata, rresp, rvalid, rready, rdata_v);
+        assert rdata_v = x"0000012D" report "Error: read back from offset 0x0C failed" severity failure;
+
+        -- Disable RGB while keeping the color.
+        report "Disabling RGB (offset 0x0C, enable=0)...";
+        axi_write("1100", x"0000002D", "1111", aclk,
+                  awaddr, awvalid, awready,
+                  wdata, wstrb, wvalid, wready,
+                  bresp, bvalid, bready);
+        wait for 1 ns;
+        assert rgb_enable = '0' report "Error: rgb_enable did not clear" severity failure;
+        assert rgb_color  = "101101" report "Error: rgb_color changed when disabling" severity failure;
+
+        report "SUCCESS: tb_axi_lite passed all AXI-Lite read/write, strobe, RGB registers and OKAY response tests.";
         sim_done <= true;
         wait;
     end process;

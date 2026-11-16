@@ -66,6 +66,12 @@ static inline TickType_t ms_to_ticks(uint32_t ms) {
 #define FSM_CONTROL_BASEADDR  0x43C00000U
 #define FSM_MODE_REG          0x00U
 #define FSM_VALUE_REG         0x04U
+#define FSM_RGB_PERIOD_REG    0x08U
+#define FSM_RGB_COLOR_REG     0x0CU
+
+#define FSM_RGB_PERIOD_MAX    40000U
+#define FSM_RGB_COLOR_MASK    0x0000003FU
+#define FSM_RGB_ENABLE_MASK   0x00000100U
 
 #define FSM_MODE_IDLE         0U
 #define FSM_MODE_RIGHT        1U
@@ -142,6 +148,53 @@ static void fsm_set_value(uint32_t value) {
 	Xil_Out32(FSM_CONTROL_BASEADDR + FSM_VALUE_REG, value);
 	xil_printf("FSM VALUE = 0x%08x (%u)\r\n", (unsigned int) value,
 			(unsigned int) value);
+}
+
+/* =========================================================
+ * RGB LEDs (LD4 and LD5)
+ * 0x08: half-period in ms (1..40000)
+ * 0x0C: [2:0] LD4 (bit0=R, bit1=G, bit2=B),
+ *       [5:3] LD5 (bit3=R, bit4=G, bit5=B), [8] enable
+ * ========================================================= */
+static void rgb_set_period(uint32_t ms) {
+	if (ms == 0U) {
+		ms = 1U;
+	}
+	if (ms > FSM_RGB_PERIOD_MAX) {
+		ms = FSM_RGB_PERIOD_MAX;
+	}
+	Xil_Out32(FSM_CONTROL_BASEADDR + FSM_RGB_PERIOD_REG, ms);
+	xil_printf("RGB half-period = %u ms\r\n", (unsigned int) ms);
+}
+
+static void rgb_set_color(uint32_t color) {
+	uint32_t reg = Xil_In32(FSM_CONTROL_BASEADDR + FSM_RGB_COLOR_REG);
+
+	reg &= ~FSM_RGB_COLOR_MASK;
+	reg |= (color & FSM_RGB_COLOR_MASK);
+	reg |= FSM_RGB_ENABLE_MASK;
+	Xil_Out32(FSM_CONTROL_BASEADDR + FSM_RGB_COLOR_REG, reg);
+
+	xil_printf("RGB color = 0x%02x (LD4=%u%u%u LD5=%u%u%u) enabled\r\n",
+			(unsigned int) (color & FSM_RGB_COLOR_MASK),
+			(unsigned int) ((color >> 2U) & 1U),
+			(unsigned int) ((color >> 1U) & 1U),
+			(unsigned int) (color & 1U),
+			(unsigned int) ((color >> 5U) & 1U),
+			(unsigned int) ((color >> 4U) & 1U),
+			(unsigned int) ((color >> 3U) & 1U));
+}
+
+static void rgb_set_enable(uint32_t enable) {
+	uint32_t reg = Xil_In32(FSM_CONTROL_BASEADDR + FSM_RGB_COLOR_REG);
+
+	if (enable != 0U) {
+		reg |= FSM_RGB_ENABLE_MASK;
+	} else {
+		reg &= ~FSM_RGB_ENABLE_MASK;
+	}
+	Xil_Out32(FSM_CONTROL_BASEADDR + FSM_RGB_COLOR_REG, reg);
+	xil_printf("RGB LEDs %s\r\n", (enable != 0U) ? "enabled" : "off");
 }
 
 /* =========================================================
@@ -422,9 +475,12 @@ static void print_menu(void) {
 	xil_printf("2 - Drift left\r\n");
 	xil_printf("3 - Show VALUE on the LEDs\r\n");
 	xil_printf("4 - Read FIFO and show it on the LEDs + DMA test\r\n");
-	xil_printf("5 - System status\r\n");
+	xil_printf("5 - Set RGB color (0-7, R=1 G=2 B=4)\r\n");
+	xil_printf("6 - Set RGB blink half-period (ms, 1-40000)\r\n");
+	xil_printf("7 - Turn RGB LEDs off\r\n");
+	xil_printf("8 - System status\r\n");
 	xil_printf("==============================\r\n");
-	xil_printf("Select mode (0-5): ");
+	xil_printf("Select mode (0-8): ");
 }
 
 /* =========================================================
@@ -482,6 +538,29 @@ static void cli_task(void *arg) {
 			break;
 
 		case '5':
+			xil_printf("Color 0-7 (R=1 G=2 B=4): ");
+			if (console_read_uint(&value) == INPUT_OK) {
+				if (value > 7U) {
+					xil_printf("Invalid color. Use 0-7.\r\n");
+				} else {
+					/* Same color on LD4 and LD5. */
+					rgb_set_color(value | (value << 3));
+				}
+			}
+			break;
+
+		case '6':
+			xil_printf("Half-period in ms (1-40000): ");
+			if (console_read_uint(&value) == INPUT_OK) {
+				rgb_set_period(value);
+			}
+			break;
+
+		case '7':
+			rgb_set_enable(0U);
+			break;
+
+		case '8':
 			xil_printf("Current FSM mode: %u\r\n", (unsigned int) current_mode);
 			xil_printf("Heartbeat       : %u\r\n",
 					(unsigned int) heartbeat_count);
@@ -495,7 +574,7 @@ static void cli_task(void *arg) {
 			break;
 
 		default:
-			xil_printf("Invalid command. Use 0 to 5.\r\n");
+			xil_printf("Invalid command. Use 0 to 8.\r\n");
 			break;
 		}
 	}

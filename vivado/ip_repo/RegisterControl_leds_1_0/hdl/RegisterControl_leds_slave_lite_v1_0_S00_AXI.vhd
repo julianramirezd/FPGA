@@ -18,6 +18,10 @@ entity RegisterControl_leds_slave_lite_v1_0_S00_AXI is
 		-- Users to add ports here
         mode : out std_logic_vector(2 downto 0);
         val  : out std_logic_vector(3 downto 0);
+        -- Control de los LEDs RGB (Arty Z7-20: LD4 y LD5)
+        rgb_period : out std_logic_vector(15 downto 0);
+        rgb_color  : out std_logic_vector(5 downto 0);
+        rgb_enable : out std_logic;
 		-- User ports ends
 		-- Do not modify the ports beyond this line
 
@@ -99,6 +103,15 @@ architecture arch_imp of RegisterControl_leds_slave_lite_v1_0_S00_AXI is
 	
 	signal mode_reg : std_logic_vector(2 downto 0) := "000";
     signal val_reg  : std_logic_vector(3 downto 0) := "0000";
+
+    -- Registros de control de los LEDs RGB:
+    --   slv_reg2[15:0] = periodo de parpadeo (semiperiodo) en ms
+    --   slv_reg3[2:0]  = color LD4 (bit0=R, bit1=G, bit2=B)
+    --   slv_reg3[5:3]  = color LD5 (bit3=R, bit4=G, bit5=B)
+    --   slv_reg3[8]    = enable (1 = parpadea, 0 = apagado)
+    signal rgb_period_reg : std_logic_vector(15 downto 0) := (others => '0');
+    signal rgb_color_reg  : std_logic_vector(5 downto 0)  := (others => '0');
+    signal rgb_enable_reg : std_logic := '0';
 
 	-- Example-specific design signals
 	-- local parameter for addressing 32 bit / 64 bit C_S_AXI_DATA_WIDTH
@@ -314,9 +327,17 @@ begin
 	-- Add user logic here
     mode_reg <= slv_reg0(2 downto 0);
     val_reg  <= slv_reg1(3 downto 0);
-    
+
+    rgb_period_reg <= slv_reg2(15 downto 0);
+    rgb_color_reg  <= slv_reg3(5 downto 0);
+    rgb_enable_reg <= slv_reg3(8);
+
     mode <= mode_reg;
     val  <= val_reg;
+
+    rgb_period <= rgb_period_reg;
+    rgb_color  <= rgb_color_reg;
+    rgb_enable <= rgb_enable_reg;
 	-- User logic ends
 
 end arch_imp;

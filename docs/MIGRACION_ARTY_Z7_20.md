@@ -16,15 +16,15 @@ Este documento responde a dos preguntas:
 
 | Comprobación | Nivel | Resultado |
 |---|---|---|
-| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO** | **157/157 PASS**, 0 errores |
-| Testbenches GHDL (`tb_tick_generator`, `tb_fsm_controller`, `tb_stream_transform`, `tb_axi_lite`, `tb_integration`) | **EJECUTADO** | 5/5 PASS con `--std=08` |
+| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO** | **179/179 PASS**, 0 errores |
+| Testbenches GHDL (`tb_tick_generator`, `tb_fsm_controller`, `tb_stream_transform`, `tb_axi_lite`, `tb_integration`, `tb_rgb_led_controller`) | **EJECUTADO** | 6/6 PASS con `--std=08` |
 | `python3 petalinux/tests/test_bit2bin.py` | **EJECUTADO** | Suite completa PASS |
 | Compilación host de la app Linux (`gcc -O2 -Wall -Wextra`) | **EJECUTADO** | 0 warnings |
 | `dtc -@` de `mi_diseno.dts` y `test_reserved_memory.dts` | **EJECUTADO** | `.dtbo` / `.dtb` regenerados |
 | `bash -n` + `shellcheck` de `petalinux/scripts/*.sh` | **EJECUTADO** | 0 hallazgos |
-| **Vivado 2022.2 completo** (`build_bd.tcl`: BD + `validate_bd_design` + síntesis + implementación + bitstream + XSA) | **EJECUTADO** | **OK**. `validate_bd_design` sin errores; `write_bitstream completed successfully`; **WNS 2.719 ns, TNS 0.000, 0 endpoints incumplidos** (9297 endpoints); 5242/5242 nets enrutadas, 0 errores de ruteo. Utilización: 2414 LUT (4.54 %), 3444 FF (3.24 %), 4 BRAM (2.86 %), 0 DSP. `hardware_wrapper.xsa` 437 KB, `.bit` 3.9 MB |
+| **Vivado 2022.2 completo** (`build_bd.tcl`: BD + `validate_bd_design` + síntesis + implementación + bitstream + XSA) | **EJECUTADO** | **OK**. `validate_bd_design` sin errores; `write_bitstream completed successfully`; **WNS 2.383 ns, TNS 0.000, WHS 0.041, 0 endpoints incumplidos** (9426 endpoints); 5367/5367 nets enrutadas, 0 errores de ruteo. Utilización: 2457 LUT (4.62 %), 3493 FF (3.28 %), 4 BRAM (2.86 %), 1 DSP. `hardware_wrapper.xsa` 438 KB, `.bit` 3.9 MB |
 | **XSA exportado (`hardware.hwh`)** | **EJECUTADO** | `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, DDR `0x00000000–0x1FFFFFFF` |
-| **Vitis 2022.2** (`create_platform.tcl` + `build_apps.tcl`) sobre ese XSA | **EJECUTADO** | Plataforma `hardware_platform` + `fsbl.elf`; `main_baremetal.elf` (249 664 B) y `main_freertos.elf` (502 976 B), 0 warnings de usuario; FreeRTOS tick 1000 Hz, heap 64 KB |
+| **Vitis 2022.2** (`create_platform.tcl` + `build_apps.tcl`) sobre ese XSA | **EJECUTADO** | Plataforma `hardware_platform` + `fsbl.elf`; `main_baremetal.elf` (250 408 B) y `main_freertos.elf` (503 696 B), 0 warnings de usuario; FreeRTOS tick 1000 Hz, heap 64 KB |
 | PetaLinux (proyecto `arty_z7_20`, `BOOT.BIN`) | **EJECUTADO** | `create_project.sh ./hardware_wrapper.xsa arty_z7_20`: `petalinux-create -t project --template zynq` + `petalinux-config --get-hw-description` (XSA renombrado a `system.xsa`), `system-user.dtsi` instalado. `petalinux-build` → **4232/4232 tareas OK**; DTB con SD0 `okay`, QSPI, `reserved-memory/dma_buf@0x1c000000`. `package_boot.sh` → **`BOOT.BIN` 4.9 MB** (`Bootimage generated successfully`). Artefactos: `image.ub` 17 MB, `rootfs.tar.gz` 12 MB, `system.bit` 3.9 MB, `u-boot.bin` 945 KB, `zynq_fsbl.elf` 442 KB, `system.dtb` 20 KB. |
 | Arranque por SD, UART, LEDs, DMA 16/16 | **EJECUTADO** | Arranque por SD verificado (DONE encendido, LEDs de Ethernet activos, UART por J14 a 115200 8N1). Prueba DMA 16/16 pasada: **DMA TEST PASSED: 16/16 data values correct**. |
 
@@ -157,7 +157,7 @@ vivado -mode batch -source vivado/scripts/etapa1.tcl
 ```bash
 # (re)generar el Tcl desde la especificación, si se edita bd_spec.json
 python3 vivado/scripts/generate_bd_tcl.py
-python3 vivado/scripts/verify_bd.py        # 157/157 (EJECUTADO)
+python3 vivado/scripts/verify_bd.py        # 179/179 (EJECUTADO)
 
 vivado -mode batch -source vivado/scripts/build_bd.tcl
 ```
@@ -226,7 +226,7 @@ arm-linux-gnueabihf-gcc -O2 -Wall -Wextra \
 
 **Estado: EJECUTADO en la VM** con el GCC 11.2.0 de Vitis
 (`~/Xilinx/Vitis/2022.2/gnu/aarch32/lin/gcc-arm-linux-gnueabi/bin/arm-linux-gnueabihf-gcc`):
-`fsm_demo_arm` es un ELF 32-bit ARM EABI5 de 17 668 B, enlazado dinámico contra
+`fsm_demo_arm` es un ELF 32-bit ARM EABI5 de 17 868 B, enlazado dinámico contra
 `ld-linux-armhf.so.3`, `-O2 -Wall -Wextra` **sin** `-DSIMULATED_HARDWARE`, 0
 avisos. **Ejecutado en la Arty Z7-20** por consola UART (J14, 115200 8N1): prueba DMA 16/16 pasada — **DMA TEST PASSED: 16/16 data values correct**.
 
