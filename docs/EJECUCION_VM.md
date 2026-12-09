@@ -34,7 +34,7 @@ cd ~/FPGA
 python3 vivado/scripts/verify_bd.py
 ```
 
-Resultado: **179/179 PASS, 0 errores, 0 advertencias**. Comprueba identidad de
+Resultado: **182/182 PASS, 0 errores, 0 advertencias**. Comprueba identidad de
 placa, celdas, parámetros del PS7, interfaces, nets, direcciones
 `0x43C00000 / 0x40400000 / 0x40410000` y redes de reloj/reset.
 
@@ -66,16 +66,27 @@ Resultado: **EXIT=0**.
 - Síntesis, place & route y `write_bitstream`: **0 errores**.
 - Bitstream: `vivado/build_hardware/lab_fsm_hardware.runs/impl_1/hardware_wrapper.bit`
   (4 045 676 bytes).
-- XSA con bitstream: `~/FPGA/hardware_wrapper.xsa` (444 931 bytes).
+- XSA con bitstream: `~/FPGA/hardware_wrapper.xsa` (445 254 bytes).
+- Address Editor (comprobado por el propio script y en el `hardware.hwh` del
+  XSA): `RegisterControl_leds_0 = 0x43C00000`, `axi_dma_reception =
+  0x40400000`, `axi_dma_transmission = 0x40410000`, los tres con rango 64K.
 - Timing (reporte `hardware_wrapper_timing_summary_routed.rpt`):
-  **WNS +2.485 ns, TNS 0.000, WHS +0.024 ns, THS 0.000, 0 endpoints
-  incumplidos** sobre 9 470 endpoints. "All user specified timing constraints
+  **WNS +2.383 ns, TNS 0.000, WHS +0.041 ns, THS 0.000, 0 endpoints
+  incumplidos** sobre 9 426 endpoints. "All user specified timing constraints
   are met."
-- Utilización: 2 464 LUT (4.63 %), 3 513 FF (3.30 %), 4 BRAM, 1 DSP,
+- Utilización: 2 457 LUT (4.62 %), 3 493 FF (3.28 %), 4 BRAM, 1 DSP,
   10 IOB.
 - DRC de bitstream: 0 errores, 8 warnings, 2 advisories (los warnings son de
   pipelining del DSP del control RGB y de nets sin carga dentro de IPs de
   Xilinx; no impiden generar el bitstream).
+
+> Incidencia real y corrección: el primer build automatizado colocó
+> `RegisterControl_leds` en `0x40000000` (el asignador automático de Vivado
+> rellena desde `0x40000000` y el IP solo necesita 4K). Las apps y la guía
+> esperan `0x43C00000`, así que el diseño habría fallado en placa. Se añadió a
+> `build_bd.tcl` el forzado explícito de los tres offsets (con aborto si no
+> coinciden) y 3 comprobaciones nuevas a `verify_bd.py` (182/182). Los valores
+> de esta sección son del build corregido; ver `docs/HALLAZGOS_GUIA.md` #20.
 
 ### 2.4 Etapa 1 — RTL puro `top_leds` (EJECUTADO)
 
@@ -111,6 +122,10 @@ compilada:
   `configTOTAL_HEAP_SIZE = 65536` bytes (64 KB), como pide la guía.
 - FSBL: `vitis/workspace/hardware_platform/zynq_fsbl/fsbl.elf` (452 364 bytes).
 - Plataforma exportada: `vitis/workspace/hardware_platform/export/hardware_platform/hardware_platform.xpfm`.
+- `xparameters.h` del BSP confirma `XPAR_REGISTERCONTROL_LEDS_0_BASEADDR =
+  0x43C00000` (y `XPAR_AXI_DMA_RECEPTION_BASEADDR = 0x40400000`,
+  `XPAR_AXI_DMA_TRANSMISSION_BASEADDR = 0x40410000`): el software y el
+  hardware usan el mismo mapa de direcciones.
 
 ### 2.6 Aplicaciones bare-metal y FreeRTOS (EJECUTADO)
 
@@ -138,7 +153,7 @@ creada desde el XSA:
 | Prueba | Comando | Resultado |
 |---|---|---|
 | Testbenches GHDL (6) | `ghdl -a/-e/-r --std=08` con `vivado/src/*.vhd`, `vivado/ip_repo/.../hdl/*.vhd` y `vivado/tb/*.vhd` | **6/6 SUCCESS** |
-| Verificador de la spec | `python3 vivado/scripts/verify_bd.py` | **179/179 PASS** (también en la VM) |
+| Verificador de la spec | `python3 vivado/scripts/verify_bd.py` | **182/182 PASS** (también en la VM) |
 | Sintaxis C bare-metal/FreeRTOS | `gcc -fsyntax-only -Wall -Wextra -I vitis/tests/stubs ...` | **0 warnings** |
 | Algoritmo x+5 / x−2 y 16/16 | `vitis/tests/test_algo.c` (compilado y ejecutado en la VM) | **PASS**, incluido 0→4294967294 |
 

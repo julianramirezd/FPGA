@@ -242,12 +242,42 @@ connect_bd_net [get_bd_pins rst_ps7_0_100M/interconnect_aresetn] [get_bd_pins ps
 connect_bd_net [get_bd_pins rst_ps7_0_100M/peripheral_aresetn] [get_bd_pins ps7_0_axi_periph/S00_ARESETN] [get_bd_pins ps7_0_axi_periph/M00_ARESETN] [get_bd_pins ps7_0_axi_periph/M01_ARESETN] [get_bd_pins ps7_0_axi_periph/M02_ARESETN] [get_bd_pins axi_mem_intercon/S00_ARESETN] [get_bd_pins axi_mem_intercon/S01_ARESETN] [get_bd_pins axi_mem_intercon/M00_ARESETN] [get_bd_pins RegisterControl_leds_0/s00_axi_aresetn] [get_bd_pins axi_dma_reception/axi_resetn] [get_bd_pins axi_dma_transmission/axi_resetn] [get_bd_pins fifo_generator_0/s_aresetn] [get_bd_pins axis_broadcaster_0/aresetn] [get_bd_pins stream_transform_0/aresetn] [get_bd_pins fifo_generator_1/s_aresetn] [get_bd_pins fsm_controller_0/rst] [get_bd_pins tick_generator_0/rst] [get_bd_pins rgb_led_controller_0/rst]
 
 # 6. Asignación del Mapa de Direcciones (Address Editor)
-#    Con esta configuración del PS7, el asignador de Vivado coloca los
-#    periféricos exactamente en los rangos de la guía
-#    (verificado empíricamente; ver docs HALLAZGOS_GUIA §12):
-#    0x00000000  DMA MM2S/S2MM (DDR, 512M), 0x43C00000 RegisterControl_leds (64K),
+#    Mapa exigido por la guía:
+#    0x00000000  DDR (512M), 0x43C00000 RegisterControl_leds (64K),
 #    0x40400000 DMA reception (64K), 0x40410000 DMA transmission (64K).
+#
+#    OJO: assign_bd_address NO garantiza esas direcciones. En Vivado 2022.2 el
+#    asignador coloca el IP de usuario (rango mínimo 4K) en el primer hueco
+#    libre a partir de 0x40000000, y las apps apuntan a 0x43C00000. Por eso,
+#    tras la asignación automática se fuerzan los offsets de la guía.
 assign_bd_address
+
+# Fuerza el offset/rango de un segmento del espacio de direcciones del PS.
+# Se usan los nombres de segmento generados por assign_bd_address; así no se
+# tocan los segmentos del lado maestro de las DMA (espacio DDR), que viven en
+# la misma celda y fallarían al reubicarse.
+proc force_seg_addr {seg_name offset {range 64K}} {
+    set seg [get_bd_addr_segs $seg_name]
+    set_property offset $offset $seg
+    set_property range $range $seg
+}
+
+force_seg_addr {/processing_system7_0/Data/SEG_RegisterControl_leds_0_reg0} 0x43C00000
+force_seg_addr {/processing_system7_0/Data/SEG_axi_dma_reception_Reg}      0x40400000
+force_seg_addr {/processing_system7_0/Data/SEG_axi_dma_transmission_Reg}   0x40410000
+
+# Comprobación defensiva: si el offset no quedó como pide la guía, abortar.
+foreach {seg_name offset} {
+    {/processing_system7_0/Data/SEG_RegisterControl_leds_0_reg0} 0x43C00000
+    {/processing_system7_0/Data/SEG_axi_dma_reception_Reg}      0x40400000
+    {/processing_system7_0/Data/SEG_axi_dma_transmission_Reg}   0x40410000
+} {
+    set seg [get_bd_addr_segs $seg_name]
+    if {[expr {[get_property offset $seg] != $offset}]} {
+        error "Dirección incorrecta en $seg_name: [get_property offset $seg] (esperado $offset)"
+    }
+    puts "==> Address Editor: $seg_name -> [get_property offset $seg] (rango [get_property range $seg])"
+}
 
 # 7. Validación del diseño de bloques
 puts "==> ETAPA 3: Validando Block Design (validate_bd_design)..."

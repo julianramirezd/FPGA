@@ -10,7 +10,7 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 
 ## Fase 0 — Salud del repositorio (sin herramientas AMD) ✅ EJECUTADO
 
-1. `python3 vivado/scripts/verify_bd.py` → **179/179 PASS**. **[EJECUTADO]**
+1. `python3 vivado/scripts/verify_bd.py` → **182/182 PASS**. **[EJECUTADO]**
 2. Testbenches GHDL (`ghdl -a/-e/-r --std=08`) → los 6 `SUCCESS` (incluye `tb_rgb_led_controller`). **[EJECUTADO]**
 3. `python3 petalinux/tests/test_bit2bin.py` → `[ÉXITO]`. **[EJECUTADO]**
 4. Host C: `gcc -O2 -Wall -Wextra -Ipetalinux/app petalinux/app/fpga_ctl.c petalinux/app/main.c -o fsm_demo` → 0 warnings. **[EJECUTADO]**
@@ -25,7 +25,7 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 
 ## Fase 2 — Vitis + Vivado (Etapa 3 integrada)
 
-1. `python3 vivado/scripts/generate_bd_tcl.py` y `python3 vivado/scripts/verify_bd.py` (179/179, **[EJECUTADO]**).
+1. `python3 vivado/scripts/generate_bd_tcl.py` y `python3 vivado/scripts/verify_bd.py` (182/182, **[EJECUTADO]**).
 2. `vivado -mode batch -source vivado/scripts/build_bd.tcl` → BD completa (PS7 + interconnects + DMA + FIFO + broadcaster + IP + RTL externo, incluido `rgb_led_controller`), `validate_bd_design` OK; `write_hw_platform -fixed -include_bit` → `hardware_wrapper.xsa`. **[EJECUTADO]** — Vivado 2022.2 real: WNS 2.383 ns, 0 errores, XSA 438 KB (ver `docs/ESTADO.md`).
 3. Copiar el XSA a la raíz del repo y ejecutar `xsct vitis/scripts/create_platform.tcl` → plataforma standalone + freertos10_xilinx (heap ≥ 64 KB, tick 1000 Hz). **[EJECUTADO]** — `hardware_platform` + `fsbl.elf` OK.
 4. Automatizado: `xsct vitis/scripts/build_apps.tcl` → `main_baremetal.elf` y `main_freertos.elf`. **[EJECUTADO]** (249 KB y 503 KB, 0 warnings) — **[PLACA]** ejecución real pendiente.

@@ -25,9 +25,9 @@ Repetición limpia del flujo dentro de la VM Ubuntu 22.04 con Vivado/Vitis
 
 | Entregable | Nivel | Evidencia de esta sesión |
 |---|---|---|
-| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO (VM)** | 179/179 PASS, 0 errores. |
+| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO (VM)** | 182/182 PASS, 0 errores. |
 | IP `RegisterControl_leds:1.0` (`package_ip.tcl`) | **EJECUTADO (VM)** | EXIT=0; componente con `mode`, `val`, `rgb_period`, `rgb_color`, `rgb_enable`. |
-| `build_bd.tcl` → BD + bitstream + XSA | **EJECUTADO (VM)** | EXIT=0; `validate_bd_design` OK; `hardware_wrapper.bit` 4 045 676 B; `hardware_wrapper.xsa` 444 931 B; **WNS +2.485 ns, TNS 0.000, WHS +0.024, 0 endpoints incumplidos**; 2 464 LUT, 3 513 FF, 4 BRAM, 1 DSP. |
+| `build_bd.tcl` → BD + bitstream + XSA | **EJECUTADO (VM)** | EXIT=0; `validate_bd_design` OK; `hardware_wrapper.bit` 4 045 676 B; `hardware_wrapper.xsa` 445 254 B; direcciones forzadas y comprobadas (`0x43C00000` / `0x40400000` / `0x40410000`); **WNS +2.383 ns, TNS 0.000, WHS +0.041, 0 endpoints incumplidos**; 2 457 LUT, 3 493 FF, 4 BRAM, 1 DSP. |
 | `etapa1.tcl` → `top_leds.bit` | **EJECUTADO (VM)** | EXIT=0; `check_syntax -fileset sources_1` OK; `top_leds.bit` 4 045 668 B; **WNS +3.775 ns, 0 endpoints incumplidos**; 14 LUT, 32 FF, 12 IOB. |
 | `create_platform.tcl` (standalone + FreeRTOS) | **EJECUTADO (VM)** | EXIT=0; `configTICK_RATE_HZ=1000`, `configTOTAL_HEAP_SIZE=65536`; `fsbl.elf` 452 364 B; `.xpfm` exportado. |
 | `build_apps.tcl` | **EJECUTADO (VM)** | EXIT=0; `main_baremetal.elf` 250 240 B (text 29 857), `main_freertos.elf` 503 488 B (text 91 028); 0 warnings del código de usuario. |
@@ -59,7 +59,7 @@ Repetición limpia del flujo dentro de la VM Ubuntu 22.04 con Vivado/Vitis
 | `vivado/spec/bd_spec.json` | EJECUTADO | Datos estructurados (parámetros/conexiones/direcciones 0x43C00000 / 0x40400000 / 0x40410000). |
 | `vivado/scripts/build_bd.tcl` (generado por `generate_bd_tcl.py`) | **EJECUTADO** | Corrido en la VM con Vivado 2022.2 (board `part0:1.1`, incluye `rgb_led_controller_0`): `validate_bd_design` OK, síntesis + implementación + bitstream OK, **WNS 2.383 ns / TNS 0.000 / WHS 0.041 / 0 endpoints incumplidos** (9426 endpoints), 5367/5367 nets enrutadas, 0 errores. Utilización: 2457 LUT (4.62 %), 3493 FF (3.28 %), 4 BRAM, 1 DSP. Exporta `hardware_wrapper.xsa` (438 KB) y `.bit` (3.9 MB). Log: `build_bd.log` y `...runs/impl_1/runme.log`. |
 | `hardware_wrapper.xsa` / `hardware.hwh` (Arty Z7-20) | **EJECUTADO** | Inspeccionado el `.hwh` del XSA: `PCW_EN_SDIO0=1`, `PCW_SD0_PERIPHERAL_ENABLE=1`, `PCW_SD0_SD0_IO=MIO 40 .. 45`, `PCW_EN_QSPI=1`, `PCW_QSPI_PERIPHERAL_ENABLE=1`, DDR `0x00000000–0x1FFFFFFF`; puertos externos `led[3:0]`, `rgb_led4[2:0]`, `rgb_led5[2:0]`. |
-| `vivado/scripts/verify_bd.py` | EJECUTADO | **179/179 comprobaciones PASS** (identidad de placa, celdas, parámetros del PS7, interfaces, nets discretas —incluidos `rgb_led4/5`—, direcciones, reloj/reset). Valida fidelidad a la spec, no aceptación de Vivado. |
+| `vivado/scripts/verify_bd.py` | EJECUTADO | **182/182 comprobaciones PASS** (identidad de placa, celdas, parámetros del PS7, interfaces, nets discretas —incluidos `rgb_led4/5`—, direcciones, reloj/reset). Valida fidelidad a la spec, no aceptación de Vivado. |
 | `vivado/scripts/package_ip.tcl` | SOLO GENERADO | No ejecutado. |
 
 ## Sesión 2 — Software en Vitis
@@ -145,7 +145,7 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
   Digilent; `board_part` `digilentinc.com:arty-z7-20:part0:1.1` (el script usa el comodín `part0:*`); ventana DDR
   explícita `0x00000000–0x1FFFFFFF`; PetaLinux por XSA; overlay con
   `compatible = "digilent,arty-z7-20"`.
-- `verify_bd.py`: **179/179 PASS (EJECUTADO)**; GHDL 6/6; `bit2bin` PASS;
+- `verify_bd.py`: **182/182 PASS (EJECUTADO)**; GHDL 6/6; `bit2bin` PASS;
   host C 0 warnings; `dtc` OK; `bash -n`/`shellcheck` de scripts PetaLinux OK.
 - **Vivado 2022.2 real (EJECUTADO)**: BD validado, síntesis, implementación,
   bitstream y XSA para `xc7z020clg400-1` con board `part0:1.1`. WNS 2.383 ns,
@@ -214,6 +214,6 @@ por JTAG vía `target 4` + `fpga -f …/hw-description/hardware_wrapper.bit`
 
 ## Criterios de aceptación (instrucfciones.md)
 
-- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (**179/179**) ✅ · `dtc -@` overlays ✅ · `bit2bin.py` pruebas ✅ · C compilado en host sin warnings ✅ · `bash -n`/`shellcheck` de scripts PetaLinux ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅.
+- Simulaciones GHDL pasan ✅ · verificador de la spec BD pasa (**182/182**) ✅ · `dtc -@` overlays ✅ · `bit2bin.py` pruebas ✅ · C compilado en host sin warnings ✅ · `bash -n`/`shellcheck` de scripts PetaLinux ✅ · ningún entregable SOLO GENERADO se presenta como probado ✅ · docs con pendientes marcados ✅.
 - **Pendiente de reejecutar para Arty Z7-20**: ninguna etapa de herramienta (Vivado, Vitis, PetaLinux) queda SOLO GENERADO; todo verificado en placa Arty Z7-20 real.
 - **Placa Arty Z7-20 probada: EJECUTADO** (arranque por SD, consola UART, prueba DMA 16/16 pasada).

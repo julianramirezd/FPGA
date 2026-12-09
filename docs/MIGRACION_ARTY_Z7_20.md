@@ -16,7 +16,7 @@ Este documento responde a dos preguntas:
 
 | Comprobación | Nivel | Resultado |
 |---|---|---|
-| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO** | **179/179 PASS**, 0 errores |
+| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO** | **182/182 PASS**, 0 errores |
 | Testbenches GHDL (`tb_tick_generator`, `tb_fsm_controller`, `tb_stream_transform`, `tb_axi_lite`, `tb_integration`, `tb_rgb_led_controller`) | **EJECUTADO** | 6/6 PASS con `--std=08` |
 | `python3 petalinux/tests/test_bit2bin.py` | **EJECUTADO** | Suite completa PASS |
 | Compilación host de la app Linux (`gcc -O2 -Wall -Wextra`) | **EJECUTADO** | 0 warnings |
@@ -157,7 +157,7 @@ vivado -mode batch -source vivado/scripts/etapa1.tcl
 ```bash
 # (re)generar el Tcl desde la especificación, si se edita bd_spec.json
 python3 vivado/scripts/generate_bd_tcl.py
-python3 vivado/scripts/verify_bd.py        # 179/179 (EJECUTADO)
+python3 vivado/scripts/verify_bd.py        # 182/182 (EJECUTADO)
 
 vivado -mode batch -source vivado/scripts/build_bd.tcl
 ```

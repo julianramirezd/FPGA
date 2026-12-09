@@ -174,6 +174,24 @@ def verify_bd(spec_path, tcl_path):
         checks_passed += 1
         print("  [PASS] Sin asignaciones obsoletas create_bd_addr_seg.")
 
+    # assign_bd_address por sí solo NO garantiza el mapa de la guía: en Vivado
+    # 2022.2 el IP de usuario acaba en 0x40000000. Se exige que el script fije
+    # explícitamente los tres offsets documentados.
+    for expected_addr, label in [
+        ("0x43C00000", "RegisterControl_leds_0"),
+        ("0x40400000", "axi_dma_reception"),
+        ("0x40410000", "axi_dma_transmission"),
+    ]:
+        pattern = rf"force_seg_addr\s+\S*SEG_{re.escape(label)}\S*\s+{expected_addr}"
+        if re.search(pattern, tcl_content, re.IGNORECASE):
+            checks_passed += 1
+            print(f"  [PASS] Offset forzado {expected_addr} para {label}.")
+        else:
+            errors.append(
+                f"El script no fuerza el offset {expected_addr} de {label} "
+                "(assign_bd_address puede asignar otra dirección)."
+            )
+
     # 7. Verificar conectividad de Reloj y Reset en todos los bloques
     print("\n--- 7. Verificación de Redes de Reloj y Reset ---")
     clock_source = re.escape(spec['clock']['source'])

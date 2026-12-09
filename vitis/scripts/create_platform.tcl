@@ -17,6 +17,15 @@ set proc_core    "ps7_cortexa9_0"
 puts "==> ETAPA 3/VITIS: Configurando workspace en $ws_dir..."
 setws $ws_dir
 
+# El script debe poder reejecutarse: elimina apps y plataforma previas.
+foreach app_name {main_baremetal main_freertos} {
+    catch {app remove $app_name}
+}
+catch {
+    platform remove $plat_name
+    puts "==> ETAPA 3/VITIS: plataforma previa '$plat_name' eliminada."
+}
+
 puts "==> ETAPA 3/VITIS: Creando plataforma '$plat_name' desde $xsa_file..."
 platform create -name $plat_name -hw $xsa_file -proc $proc_core -os standalone
 
