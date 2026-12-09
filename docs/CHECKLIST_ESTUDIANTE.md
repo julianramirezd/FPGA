@@ -4,6 +4,10 @@ Ejecutar en el orden indicado. Cada paso lista el comando/acción y el **resulta
 
 > Prerrequisitos: Vivado/Vitis/PetaLinux 2022.2 instalados siguiendo **`docs/INSTALACION_2022.2.md`**; board files de la Arty Z7-20 instalados (recomendado); tarjeta Arty Z7-20, cable micro-USB y microSD **pendientes**. Flujo completo: **`docs/MIGRACION_ARTY_Z7_20.md`**.
 
+> **Atajo para la VM (`~/FPGA`):** `./build_vivado_vitis.sh` ejecuta en orden
+> las fases 1 y 2 (Vivado + Vitis) y **no** toca PetaLinux. Resultado de la
+> última ejecución real: [`docs/EJECUCION_VM.md`](EJECUCION_VM.md).
+
 ## Fase 0 — Salud del repositorio (sin herramientas AMD) ✅ EJECUTADO
 
 1. `python3 vivado/scripts/verify_bd.py` → **179/179 PASS**. **[EJECUTADO]**

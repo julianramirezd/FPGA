@@ -15,6 +15,31 @@
 
 > Nota metodológica (VHDL/GHDL): las fuentes están en estilo VHDL-93 con solo `std_logic_1164` y `numeric_std` (como exige la guía para Vivado). GHDL 6.0.0 no une implícitamente los componentes del template de Vivado en el modo `--std=93`; por eso las simulaciones se ejecutaron con `--std=08` (mismas bibliotecas, mismo código fuente). En Vivado la unión por nombre de componente (default binding) sí funciona. No se afirma que el flujo GHDL sea equivalente al de Vivado.
 
+## Sesión de ejecución en la VM — 09-12-2026 (Vivado + Vitis, sin PetaLinux)
+
+Repetición limpia del flujo dentro de la VM Ubuntu 22.04 con Vivado/Vitis
+2022.2, en la carpeta **`~/FPGA`**, sobre la **Arty Z7-20** (board part
+`digilentinc.com:arty-z7-20:part0:1.1`). Detalle completo en
+[`EJECUCION_VM.md`](EJECUCION_VM.md). **PetaLinux no se ejecutó en esta sesión**
+(queda fuera de alcance por indicación del estudiante).
+
+| Entregable | Nivel | Evidencia de esta sesión |
+|---|---|---|
+| `python3 vivado/scripts/verify_bd.py` | **EJECUTADO (VM)** | 179/179 PASS, 0 errores. |
+| IP `RegisterControl_leds:1.0` (`package_ip.tcl`) | **EJECUTADO (VM)** | EXIT=0; componente con `mode`, `val`, `rgb_period`, `rgb_color`, `rgb_enable`. |
+| `build_bd.tcl` → BD + bitstream + XSA | **EJECUTADO (VM)** | EXIT=0; `validate_bd_design` OK; `hardware_wrapper.bit` 4 045 676 B; `hardware_wrapper.xsa` 444 931 B; **WNS +2.485 ns, TNS 0.000, WHS +0.024, 0 endpoints incumplidos**; 2 464 LUT, 3 513 FF, 4 BRAM, 1 DSP. |
+| `etapa1.tcl` → `top_leds.bit` | **EJECUTADO (VM)** | EXIT=0; `check_syntax -fileset sources_1` OK; `top_leds.bit` 4 045 668 B; **WNS +3.775 ns, 0 endpoints incumplidos**; 14 LUT, 32 FF, 12 IOB. |
+| `create_platform.tcl` (standalone + FreeRTOS) | **EJECUTADO (VM)** | EXIT=0; `configTICK_RATE_HZ=1000`, `configTOTAL_HEAP_SIZE=65536`; `fsbl.elf` 452 364 B; `.xpfm` exportado. |
+| `build_apps.tcl` | **EJECUTADO (VM)** | EXIT=0; `main_baremetal.elf` 250 240 B (text 29 857), `main_freertos.elf` 503 488 B (text 91 028); 0 warnings del código de usuario. |
+| 6 testbenches GHDL (host) | **EJECUTADO (host)** | 6/6 `SUCCESS` con `--std=08`, incluido el IP. |
+| `gcc -fsyntax-only -Wall -Wextra` de las dos apps | **EJECUTADO (host)** | 0 warnings. |
+| `vitis/tests/test_algo.c` | **EJECUTADO (VM)** | Casos borde + 16/16 + detección de errores: PASS. |
+| Programar la placa / UART / DMA en hardware | **REQUIERE HARDWARE** | No hay cable USB de la Arty conectado (`lsusb -d 0403:6010` vacío) en esta sesión. Las pruebas de placa de sesiones anteriores no se repitieron. |
+
+> Se corrigieron dos defectos de automatización descubiertos al ejecutar:
+> corchetes Tcl en `package_ip.tcl` / `etapa1.tcl` (hallazgo #19) y
+> `check_syntax -filesets` → `-fileset` (hallazgo #3).
+
 ## Sesión 1 — Hardware
 
 | Entregable | Nivel | Detalle |
@@ -132,6 +157,46 @@ sirven para la Arty Z7-20, pero sus artefactos deben regenerarse:
 - **Vitis 2022.2 real (EJECUTADO)**: plataforma + FSBL + `main_baremetal.elf` +
   `main_freertos.elf` construidos desde el XSA de la Arty.
 - **Pendiente**: ninguna etapa de herramienta queda pendiente. Todo verificado en placa Arty Z7-20 real.
+
+## Programación JTAG desde la VM (16-11-2026) — RESUELTO
+
+Problema que bloqueaba aparte del flujo principal: `djtgcfg enum` veía el cable
+pero `xsdb`/`hw_server` "no listaba" targets. Causas raíz encontradas (ambas
+resueltas):
+
+1. **Instancias `hw_server` zombis**: lanzamientos repetidos acumulaban procesos
+   que competían por el cable USB (`pkill -x hw_server` no mata el proceso
+   unwrapped si el patrón no matchea; quedar sin ningún `hw_server` vivo antes
+   de lanzar uno nuevo es requisito).
+2. **Falso negativo de xsdb no-interactive**: `xsdb -eval "… targets"` NO hace
+   echo del resultado; `targets` devuelve la tabla como *string* (con espacios
+   internos, por eso `llength` daba 16 palabras y parecía una lista rara). Solo
+   se ve si se imprime con `puts`.
+
+Receta validada en la VM (Ubuntu 22.04.5, puerto USB reconectado):
+
+```bash
+# 1) Limpiar cualquier hw_server previo (fundamental)
+pkill -f "unwrapp[e]d" 2>/dev/null; sleep 2
+
+# 2) (opcional) comprobar la cadena sin hw_server
+djtgcfg init -d ARTY-Z7
+#   -> Device 0: ARM_DAP  (idcode 4ba00477)
+#   -> Device 1: XC7Z020  (idcode 23727093)
+
+# 3) Un único hw_server
+hw_server -s TCP::3121 &
+
+# 4) xsdb (imprimir SIEMPRE con puts para ver el resultado)
+xsdb -eval "connect -url TCP:localhost:3121; puts [join [jtag targets] ---]; target 4; fpga -f <bit>; puts PROGRAMADO"
+```
+
+Verificado: `jtag targets` lista `Digilent Arty Z7 003017A700C3A`, `arm_dap`,
+`xc7z020`; y el bitstream del 16-11-2026 (diseño RGB) se programó con éxito
+por JTAG vía `target 4` + `fpga -f …/hw-description/hardware_wrapper.bit`
+(`FPGA_OK`). El ` Hardware Manager ` de Vivado debería listar igualmente el
+`xc7z020` (mismo camino TCF). Alternativa sin Vivado:
+`djtgcfg prog -d ARTY-Z7 -i 1 -f <bit>` (índice 1 = XC7Z020).
 
 ## No disponible / no ejecutado (lo único que falta)
 

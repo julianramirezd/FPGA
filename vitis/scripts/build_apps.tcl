@@ -20,6 +20,15 @@ puts "==> VITIS: Abriendo workspace $ws_dir..."
 setws $ws_dir
 platform active $plat_name
 
+# El script debe poder reejecutarse: borra aplicaciones previas si existen.
+foreach app_name {main_baremetal main_freertos} {
+    if {[catch {app remove $app_name} msg]} {
+        puts "==> VITIS: (no existia $app_name, se creara)"
+    } else {
+        puts "==> VITIS: eliminada aplicacion previa $app_name"
+    }
+}
+
 # ------------------------------------------------------------------------------
 # Bare-metal
 # ------------------------------------------------------------------------------

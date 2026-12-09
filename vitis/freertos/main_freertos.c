@@ -3,7 +3,7 @@
  *
  * Tasks:
  *   uart_rx   (prio 3) reads the UART WITHOUT blocking and stores
- *                      the bytes in a StreamBuffer.
+ *                      the bytes in an xQueue.
  *   cli       (prio 2) menu + FSM + DMA. Waits for input in
  *                      the Blocked state (does not consume CPU).
  *   heartbeat (prio 1) demonstrates that the scheduler is still

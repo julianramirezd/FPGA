@@ -37,9 +37,9 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 - **Descripción en la guía:**
   La guía indica: *"en la consola Tcl de Vivado ejecuta check_syntax [...] Este comando no se probó al preparar la guía: si en tu versión de Vivado es distinto, corrígelo aquí."*
 - **Análisis:**
-  En Vivado Tcl, `check_syntax` requiere especificar los archivos como argumento (ej. `check_syntax [get_files *.vhd]`), o bien ejecutar la verificación con `synth_design -lint` o el parser VHDL integrado.
+  En Vivado 2022.2 la sintaxis real es `check_syntax -fileset <fileset>` (`-filesets` en plural **no** existe y produce `Unknown option '-filesets'`; verificado en la VM).
 - **Resolución:**
-  En el script automatizado `vivado/scripts/etapa1.tcl`, se incluye `check_syntax [get_files *.vhd]` y se añade además verificación completa mediante síntesis fuera de contexto (`synth_design -top top_leds -part xc7z020clg400-1`).
+  En el script automatizado `vivado/scripts/etapa1.tcl` se usa `check_syntax -fileset sources_1` y se añade además verificación completa mediante síntesis (`synth_design -top top_leds -part xc7z020clg400-1`). La primera ejecución en la VM falló por el plural; corregido y reejecutado.
 
 ---
 
@@ -164,3 +164,10 @@ Este documento registra los hallazgos técnicos, inconsistencias, aclaraciones y
 - **Descripción:** La primera implementación con `rgb_led_controller` cerró con **WNS = -0.440 ns** (TNS -10.955), aunque el resto del diseño ya cumplía. El camino crítico iba de `slv_reg2[8]` (registro AXI del semiperiodo) al enable/reset del contador de 32 bits, pasando por la multiplicación `CLK_PER_MS * period_ms` y la comparación `counter >= period_cycles - 1` en el mismo ciclo.
 - **Análisis (EJECUTADO, Vivado 2022.2, `hardware_wrapper_timing_summary_routed.rpt`):** 10 niveles lógicos (4 CARRY4 + 1 DSP48E1 + LUTs) y 9.799 ns de retardo de datos para un requisito de 10 ns. El DSP de la multiplicación y el restador/comparador de 32 bits quedaban encadenados de forma combinacional.
 - **Resolución:** Se registran `period_cycles` y `period_limit` (`period_limit = period_cycles - 1`) en un proceso síncrono. La multiplicación queda en un camino corto registro→DSP→registro y el contador solo compara contra un límite ya registrado. Resultado de la nueva implementación: **WNS +2.383 ns, TNS 0.000, WHS +0.041, 0 endpoints incumplidos**. El testbench `tb_rgb_led_controller` sigue pasando (incluye cambio de periodo, `period_ms=0` y saturación).
+
+---
+
+### 19. `package_ip.tcl` y `etapa1.tcl` tenían el mismo bug de corchetes Tcl
+- **Descripción:** Al ejecutar por primera vez `vivado/scripts/package_ip.tcl` en la VM (Vivado 2022.2) falló con `invalid command name "ETAPA"`. Los mensajes `puts "==> [ETAPA 2] ..."` usan corchetes, que Tcl interpreta como sustitución de comando. Es el mismo defecto que ya se había corregido en `build_bd.tcl` (hallazgo 10), pero quedaba en los otros dos scripts.
+- **Análisis (EJECUTADO):** El fallo aparecía en la línea 13 de `package_ip.tcl` antes de crear nada; `etapa1.tcl` tenía el mismo patrón en 9 mensajes y habría fallado igual. No afecta al RTL, solo a la automatización.
+- **Resolución:** Se cambiaron todos los `puts "==> [ETAPA N] ..."` por `puts "==> ETAPA N: ..."` en `package_ip.tcl` y `etapa1.tcl`. Tras la corrección, el empaquetado del IP terminó con `EXIT=0` y el proyecto `xilinx.com:user:RegisterControl_leds:1.0` quedó registrado con los puertos `mode`, `val`, `rgb_period`, `rgb_color` y `rgb_enable`.

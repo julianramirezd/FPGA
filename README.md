@@ -11,6 +11,23 @@ PYNQ-Z1/PYNQ-Z2 a la **Digilent Arty Z7-20** (`xc7z020clg400-1`).
 - **Instalación de Vivado/Vitis/PetaLinux y board files:**
   [`docs/INSTALACION_2022.2.md`](docs/INSTALACION_2022.2.md)
 - **Acceso a la VM de desarrollo:** [`docs/ACCESO_VM.md`](docs/ACCESO_VM.md)
+- **Ejecución del flujo Vivado + Vitis en la VM (sin PetaLinux):**
+  [`docs/EJECUCION_VM.md`](docs/EJECUCION_VM.md)
+
+## Construcción automática en la VM (Vivado + Vitis)
+
+Todo el flujo de herramientas AMD se ejecuta con un solo comando dentro de la
+VM (Ubuntu 22.04, Vivado/Vitis 2022.2):
+
+```bash
+cd ~/FPGA
+./build_vivado_vitis.sh              # etapas 1-3 + plataforma + apps Vitis
+# ./build_vivado_vitis.sh --only-hw    # solo Vivado
+# ./build_vivado_vitis.sh --only-vitis # solo Vitis (usa el XSA existente)
+```
+
+La parte de **PetaLinux no se ejecuta** en este flujo (se conserva en
+`petalinux/` como material del laboratorio).
 
 ## Estado en una línea
 

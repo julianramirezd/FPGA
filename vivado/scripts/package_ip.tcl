@@ -10,7 +10,7 @@ set ip_vendor  "xilinx.com"
 set ip_library "user"
 set ip_dir     "./vivado/ip_repo/RegisterControl_leds_1_0"
 
-puts "==> [ETAPA 2] Iniciando empaquetado del IP $ip_vendor:$ip_library:$ip_name:$ip_version..."
+puts "==> ETAPA 2: Iniciando empaquetado del IP $ip_vendor:$ip_library:$ip_name:$ip_version..."
 
 # Crear proyecto temporal para empaquetado de IP
 create_project -force ip_packager_temp ./vivado/ip_packager_temp -part xc7z020clg400-1
@@ -42,4 +42,4 @@ ipx::infer_bus_interfaces xilinx.com:signal:reset_rtl:1.0 $core
 ipx::update_checksums $core
 ipx::save_core $core
 
-puts "==> [ETAPA 2] IP empaquetado exitosamente en $ip_dir como $ip_vendor:$ip_library:$ip_name:$ip_version"
+puts "==> ETAPA 2: IP empaquetado exitosamente en $ip_dir como $ip_vendor:$ip_library:$ip_name:$ip_version"
