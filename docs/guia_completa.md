@@ -1,82 +1,4 @@
-Laboratorio: de RTL a Linux embebido en la
-Arty Z7-20
-Autores: Fabian Andres Castaño Usuga, Jorge Hernán López Botero
-Curso: Instrumentación Científica, Módulo de FPGAs y SoC.
-Guía del estudiante: Vivado, Vitis y PetaLinux 2022.2
 
-> **Edición para Digilent Arty Z7-20.** El proyecto original se escribió para
-> PYNQ-Z1/PYNQ-Z2. La Arty Z7-20 usa el mismo SoC (`xc7z020clg400-1`), la misma
-> DDR3 y los mismos pines, así que el RTL, el Block Design y las aplicaciones no
-> cambian. Esta edición actualiza el target de placa, el nombre del XDC, el
-> flujo de PetaLinux (XSA en lugar de BSP) y las referencias de hardware. Detalle
-> de la migración y estado de verificación:
-> [`MIGRACION_ARTY_Z7_20.md`](MIGRACION_ARTY_Z7_20.md).
-
-Sobre esta guía
-Esta guía se construyó con ayuda de Claude, un asistente de IA, a partir de un proyecto que
-nosotros implementamos y validamos. Su propósito es que ustedes desarrollen ese proyecto
-completo y nos ayuden a convertir la guía en un documento que otros estudiantes puedan
-replicar en el futuro.
-Para eso, les pedimos que agreguen fragmentos de código, fotos de la implementación y
-capturas de pantalla de las configuraciones y de la creación de los proyectos. Los lugares
-donde se esperan están marcados como [PENDIENTE-ESTUDIANTE: Captura — .... Herramienta: según contexto (Vivado/Vitis/UART/cámara/host). Debe verse: evidencia clara y legible que muestre lo solicitado.].
-Algunos archivos que les entregaremos contienen errores introducidos a propósito,
-marcados con <???>. Quedarán documentados en la guía y ustedes deberán corregirlos, así
-Jorge y Fabian podrán ver cuánto han aprendido en el curso. Los errores intencionales están
-solo en los archivos de código y en el archivo de restricciones arty_z7_20_c.xdc; los comandos y
-las tablas de la guía están completos.
-La guía también puede tener errores involuntarios, porque parte de ella no se probó en
-hardware. Si algo no funciona como se describe, anótenlo y repórtenlo: eso también mejora el
-documento.
-Esperamos que disfruten el desafío.
-
-1. Qué vas a construir
-Vas a diseñar un sistema en la FPGA de la Arty Z7-20 y a controlarlo desde el procesador ARM
-de tres maneras distintas: sin sistema operativo, con FreeRTOS y con Linux embebido. El
-hardware es el mismo en las tres; lo que cambia es el modelo de software.
-
-Sesión
-
-Tema
-
-Resultado esperado
-
-1
-
-Hardware: RTL, IP AXI-Lite,
-AXI-Stream con DMA
-
-Archivo
-hardware_wrapper.xsa con
-bitstream
-
-2
-
-Software: bare-metal y
-FreeRTOS en Vitis
-
-Menú por UART y prueba DMA
-16/16
-
-3
-
-Linux: imagen PetaLinux, overlay
-y aplicación en C
-
-La misma prueba DMA corriendo
-bajo Linux
-
-Arquitectura final
-None‎
-PS (ARM) --AXI-Lite--> RegisterControl_leds --mode,val--> fsm_controller --> 4
-LEDs
-|
-^
-+--AXI-Lite--> DMA MM2S --> FIFO0 --> broadcaster --+--> FIFO1 -+ (s_axis)
-|
-|
-+--AXI-Lite--> DMA S2MM <-- stream_transform <-------+
-tick_generator --tick--> fsm_controller
 
 Mapa de direcciones
 Bloque
@@ -203,7 +125,7 @@ Sesión 3, aplicación en Linux
 No se entregan top_leds.vhd ni los archivos del IP RegisterControl_leds: los
 construyes siguiendo la guía.
 
-2. Sesión 1: Hardware
+1. Sesión 1: Hardware
 2.1 Crear el proyecto
 1.​ Abre Vivado 2022.2 y crea un proyecto RTL llamado lab_fsm.
 2.​ Selecciona la parte xc7z020clg400-1 (Arty Z7-20).
@@ -1342,10 +1264,12 @@ Los buffers DMA son arrays estáticos alineados a 32 bytes, ya no direcciones fi
 Se mantiene el flush e invalidate de caché.
 xil_printf no es seguro entre hilos: imprime solo una tarea.
 
-Prueba: la opción 5 muestra el contador Heartbeat. Pulsa la opción 5 varias veces, con
-pausas, mientras el menú espera: el contador debe seguir subiendo. Eso demuestra que
+Prueba: el contador Heartbeat se consulta con la opción **8 – System status** en la
+aplicación implementada (el menú de `main_freertos.c` se amplió a 0-8 con el control
+RGB en 5-7; la guía original lo numeraba como opción 5). Pulsa la opción 8 varias veces,
+con pausas, mientras el menú espera: el contador debe seguir subiendo. Eso demuestra que
 ninguna tarea bloquea el sistema.
-[PENDIENTE-ESTUDIANTE: Captura — opción 5 mostrando el contador Heartbeat. Herramienta: terminal serie UART (115200 8N1) ejecutando la app FreeRTOS en la Arty Z7-20. Debe verse: evidencia clara y legible que muestre lo solicitado.]
+[PENDIENTE-ESTUDIANTE: Captura — opción 8 (System status) mostrando el contador Heartbeat. Herramienta: terminal serie UART (115200 8N1) ejecutando la app FreeRTOS en la Arty Z7-20. Debe verse: evidencia clara y legible que muestre lo solicitado.]
 **uart_rx_task y dma_wait_complete / main_freertos.c (corregido)**
 ```c
 /* =========================================================
