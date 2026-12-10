@@ -93,7 +93,7 @@ No se entregan `top_leds.vhd` ni los archivos del IP `RegisterControl_leds`: los
 2. Selecciona la board PYNQ-Z1.
 3. Añade las fuentes VHDL de la etapa 1.
 
-![creacion del proyecto](B1.png)
+![creacion del proyecto](img/B1.png)
 
 ### 2.2 Etapa 1: RTL puro con LEDs y pulsadores
 
@@ -155,7 +155,7 @@ Añade `arty_z7_20_c.xdc` como restricciones, define `top_leds` como módulo sup
 - `sw = 01` o `10`: el LED corre en un sentido u otro, cuatro pasos por segundo.
 - `sw = 11`: los LEDs copian los pulsadores en cada flanco de `tick`.
 
-![leds](a2.png)
+![leds](img/a2.png)
 
 **tick_generator.vhd**
 ```vhdl
@@ -313,7 +313,7 @@ begin
 
 end Behavioral;
 ```
-![sin errores](check1.png)
+![sin errores](img/check1.png)
 
 **Preguntas**
 
@@ -359,11 +359,11 @@ val <= val_reg;
 -- User logic ends
 ```
 
-![](b2.png)
+![](img/b2.png)
 
-![](b3.png)
+![](img/b3.png)
 
-![](b4.png)
+![](img/b4.png)
 
 **Idea clave:** un IP AXI-Lite es una FSM de bus más un banco de registros. Tu lógica solo ve las señales `mode` y `val`.
 
@@ -445,22 +445,22 @@ Construyes el diseño de bloques a mano. Las tablas de más abajo dicen exactame
 
 El código en C usa estas tres direcciones base como constantes: si Vivado asigna otras, el programa no encontrará los registros.
 
-![](b5.png)
+![](img/b5.png)
 
-![](b6.png)
+![](img/b6.png)
 
-![](b7.png)
+![](img/b7.png)
 
-![](b8.png)
+![](img/b8.png)
 
-![](b9a.png)
-![](b9b.png)
+![](img/b9a.png)
+![](img/b9b.png)
 
-![](b10.png)
+![](img/b10.png)
 
-![](b12.png)
+![](img/b12.png)
 
-![](b11.png)
+![](img/b11.png)
 
 **Qué contiene el diseño**
 
@@ -499,7 +499,7 @@ Los dos DMA acceden a la DDR por el puerto **S\_AXI\_GP0** del PS.
 2. Añade un dominio **standalone** (bare-metal) sobre `ps7_cortexa9_0`.
 3. Compila la plataforma.
 
-![](c1.png)
+![](img/c1.png)
 
 ### 3.2 Aplicación bare-metal
 
@@ -921,8 +921,8 @@ La **caché** es crítica: antes de lanzar la DMA hay que hacer `Xil_DCacheFlush
 
 **Prueba:** conecta la UART (115200 8N1), ejecuta y usa el menú. La opción 4 pide 16 enteros y debe mostrar 16/16 correctos. Ejemplo: la entrada 0 produce `4294967294`, porque 0 − 2 en 32 bits sin signo hace desbordamiento.
 
-![](c2.png)
-![](cd3.png)
+![](img/c2.png)
+![](img/cd3.png)
 
 
 **Preguntas**
@@ -960,7 +960,7 @@ Cambios respecto a bare-metal:
 
 **Prueba:** la opción 5 muestra el contador `Heartbeat`. Pulsa la opción 5 varias veces, con pausas, mientras el menú espera: el contador debe seguir subiendo. Eso demuestra que ninguna tarea bloquea el sistema.
 
-![](s1.png)
+![](img/s1.png)
 la anterior es una simulacion del resultado ya que no se corrio dicho modo.
 
 **uart_rx_task y dma_wait_complete / main_freertos.c (corregido)**
@@ -1556,7 +1556,7 @@ petalinux-package --boot --format BIN \
   --u-boot --force
 ```
 
-![](compilacion_fsm_demo_cross.png)
+![](img/compilacion_fsm_demo_cross.png)
 
 ### 4.3 Preparar la tarjeta SD
 
@@ -1572,7 +1572,7 @@ sync
 
 Pon el jumper de arranque en **SD**, conecta el cable micro-USB y la red, y abre la consola serie a 115200 baudios. Debes ver FSBL, U-Boot, el kernel y finalmente el prompt de login.
 
-![](d1.png)
+![](img/d1.png)
 
 ### 4.4 Cargar tu diseño con un overlay
 
@@ -1599,7 +1599,7 @@ python3 bit2bin.py hardware_wrapper.bit mi_diseno.bin
 hexdump -C -n 64 mi_diseno.bin
 ```
 
-![](hexdump_mi_diseno.png)
+![](img/hexdump_mi_diseno.png)
 
 **Comprueba el resultado:** en el volcado deben aparecer los bytes `66 55 99 aa` cerca del inicio y **ningún texto legible**. Si ves el nombre del diseño o la fecha, el archivo todavía tiene la cabecera del `.bit`, y el kernel lo rechazará con el mensaje *Invalid bitstream, could not find a sync word*.
 
@@ -1633,7 +1633,7 @@ cat /sys/class/fpga_manager/fpga0/state
 
 El estado debe ser `operating`. Si falla, `dmesg | tail` indica la causa; el error `Direct firmware load ... failed with error -2` significa que el nombre del archivo en `/lib/firmware` no coincide con `firmware-name`.
 
-![](fpga_manager_state_SIMULADO.png)
+![](img/fpga_manager_state_SIMULADO.png)
 imagen simulada de como se veria el resultado
 
 Para descargarlo: `sudo rmdir /sys/kernel/config/device-tree/overlays/full`.
@@ -1648,7 +1648,7 @@ sudo devmem 0x43C00000 32 0     # vuelve a IDLE
 
 Si la lectura responde, la PL y su reloj están activos. Si la consola se queda colgada, el bitstream no se cargó.
 
-![](devmem_mode_SIMULADO.png)
+![](img/devmem_mode_SIMULADO.png)
 
 
 ### 4.5 La aplicación en C
@@ -1920,30 +1920,30 @@ gcc -O2 -Wall main.c fpga_ctl.c -o fsm_demo
 sudo ./fsm_demo
 ```
 
-![](d1.png)
+![](img/d1.png)
 
 Prueba las opciones 1, 2 y 3 (LEDs) y luego la 4. Debes obtener otra vez **16/16 datos correctos**.
 
-![](cd3.png)
+![](img/cd3.png)
 
 **Imagenes de la placa en funcionamiento**
 
-![](fijos.jpeg)
+![](img/fijos.jpeg)
 leds fijos
 
-![](derecha.jpeg)
+![](img/derecha.jpeg)
 leds hacia la derecha
 
-![](izquierda.jpeg)
+![](img/izquierda.jpeg)
 leds hacia la izquierda
 
-![](parpadeoled.jpeg)
+![](img/parpadeoled.jpeg)
 led 01 parpadeo 
 
-![](parpadeo.jpeg)
+![](img/parpadeo.jpeg)
 leds rgb  parpadeo 
 
-![](color.jpeg)
+![](img/color.jpeg)
 cambio de color de leds rgb
 
 
