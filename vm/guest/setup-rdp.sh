@@ -34,7 +34,17 @@ apt-get install -y --no-install-recommends \
   x11-xserver-utils xauth mesa-utils libgl1-mesa-dri
 
 echo "==> Permisos del certificado TLS de xrdp..."
-adduser xrdp ssl-cert >/dev/null 2>&1 || true
+# xrdp necesita leer /etc/ssl/private/ssl-cert-snakeoil.key (root:ssl-cert 640).
+if id -u xrdp >/dev/null 2>&1; then
+  usermod -aG ssl-cert xrdp 2>/dev/null \
+    || adduser xrdp ssl-cert >/dev/null 2>&1 \
+    || true
+fi
+# Reparar permisos por si el paquete los dejó restrictivos.
+if [ -e /etc/ssl/private/ssl-cert-snakeoil.key ]; then
+  chgrp ssl-cert /etc/ssl/private/ssl-cert-snakeoil.key 2>/dev/null || true
+  chmod 640 /etc/ssl/private/ssl-cert-snakeoil.key 2>/dev/null || true
+fi
 
 echo "==> Configurando xrdp.ini (24 bpp + compresión)..."
 if grep -qE '^;?max_bpp=' /etc/xrdp/xrdp.ini; then
