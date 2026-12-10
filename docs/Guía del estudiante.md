@@ -2007,3 +2007,11 @@ Ese nodo se añade en `project-spec/meta-user/recipes-bsp/device-tree/files/syst
 | `Kernel panic ... System is deadlocked on memory` | El *rootfs* está dentro de `image.ub` y no cabe en RAM | Usa el tipo de rootfs EXT4 del BSP                         |
 | `undefined reference to xStreamBuffer...`         | El BSP de FreeRTOS no incluye *stream buffers*            | Usa la versión con cola (`xQueue`)                      |
 | Timeout de la DMA con `SR=0x...01`                | El canal está detenido                                     | Revisa el reset de la DMA y las conexiones AXI del diseño |
+
+## Archivo revisado, corregido y completado por:
+
+**Julian Ramirez Duque**
+
+**Estefania Zapata Valderrama**
+
+**Manuela Guisao Sepulveda**
