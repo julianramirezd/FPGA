@@ -16,6 +16,11 @@ Terminal: `picocom -b 115200 /dev/ttyUSB0` (o el que enumere el FTDI) o la
 ventana del emulador de terminal usada. Captura con la herramienta del propio
 terminal (captura de pantalla) o seleccionando el texto y tomando captura.
 
+> Sin placa (`0403:6010` no aparece) ni imagen de PetaLinux, A1/A3/A4/A6 no se
+> pueden ejecutar. Hay imágenes **simuladas** del formato esperado en
+> `docs/img/capturas_simuladas/` — ver `docs/CAPTURAS_SIN_PLACA.md`. No son
+> evidencia y no deben ir al informe como resultado.
+
 - [ ] **A1 — Arranque hasta login** (marcador en "Fase 6 — Tarjeta SD y arranque"):
   reiniciar la placa (jumper SD) y capturar la ventana con FSBL/U-Boot/kernel
   hasta `arty_z7_20 login:` y el login de `petalinux`. Una sola captura de la
@@ -35,11 +40,11 @@ terminal (captura de pantalla) o seleccionando el texto y tomando captura.
   sudo devmem 0x43C00000 32 0   # vuelve a IDLE
   ```
   Capturar terminal con las tres salidas. → `docs/img/devmem_mode.png`
-- [ ] **A5 — hexdump 66 55 99 aa** (bit2bin sobre un .bit real):
-  copiar al home de la placa `petalinux/scripts/bit2bin.py` y el
-  `system.bit` del build de PetaLinux (o `hardware_wrapper.bit`), ejecutar
-  `python3 bit2bin.py system.bit system.bin` y `hexdump -C system.bin | head`.
-  Capturar las primeras lineas con `66 55 99 aa`. → `docs/img/hexdump_bin.png`
+- [x] **A5 — hexdump 66 55 99 aa** (bit2bin sobre un .bit real) — **EJECUTADO**:
+  es un paso de PC, no de placa. Se ejecutó en la VM sobre el bitstream real
+  (`bit2bin.py hardware_wrapper.bit mi_diseno.bin`, 4 045 564 B) y `hexdump`
+  muestra `66 55 99 aa` en `0x30`.
+  → `docs/img/capturas/hexdump_mi_diseno.png`
 - [ ] **A6 — (opcional) fpga_manager `state=operating`**:
   requiere `.bin` + `.dtbo` del overlay (`load_overlay.sh`). Si se prueba con
   el `.bin` de A5, capturar `cat /sys/class/fpga_manager/fpga0/state`.
@@ -121,13 +126,12 @@ Abrir el proyecto/ip_repo en Vivado:
 
 ## E. Pendientes que requieren construccion (no solo captura)
 
-- [ ] **Compilacion de fsm_demo EN la placa con gcc** (2 marcadores):
-  el rootfs de PetaLinux no trae gcc (se cross-compila). Alternativas:
-  1. capturar la **cross-compilacion en la VM** (0 warnings) y ajustar el
-     texto de la guia para que refleje ese flujo, o
-  2. instalar el paquete `packagegroup-core-buildessential` en el rootfs y
-     rehacer el rootfs para compilar en placa (coste alto).
-  Decidir opcion 1 y anotarlo en la guia como hallazgo.
+- [x] **Compilacion de fsm_demo** (2 marcadores) — **EJECUTADO por
+  cross-compilacion en la VM**: opción 1 aplicada. El rootfs de PetaLinux no
+  trae gcc; se compiló con `arm-linux-gnueabihf-gcc -O2 -Wall main.c
+  fpga_ctl.c -o fsm_demo` del toolchain de Vitis 2022.2, con **0 warnings**, y
+  `file` confirma `ELF 32-bit LSB, ARM, EABI5`.
+  → `docs/img/capturas/compilacion_fsm_demo_cross.png` (ver `docs/CAPTURAS_SIN_PLACA.md`).
 - [ ] **Opcion 8 Heartbeat (FreeRTOS)**: el menu implementado (0-8) muestra el
   estado del sistema, con el contador Heartbeat, en la opcion 8; la guia
   original decia opcion 5 (ver HALLAZGOS #21). Requiere cargar
